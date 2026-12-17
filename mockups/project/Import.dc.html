@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Import statements</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+.app{--bg:#F5F6F8;--card:#FFFFFF;--ink:#16191D;--muted:#596270;--line:#E3E6EA;--track:#E9ECEF;--accent:#0F766E;--accent-ink:#FFFFFF;--accent-soft:#E2F3F0;--warn:#9A4A06;--warn-bar:#C2410C;--warn-soft:#FDF0E2;--good:#0F766E;--chip:#EEF0F3;--mark:#16191D;color-scheme:light;font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+@media (prefers-color-scheme: dark){.app.auto{--bg:#0F1113;--card:#181B1F;--ink:#ECEEF1;--muted:#A2AAB5;--line:#2A2F36;--track:#2A2F36;--accent:#2DD4BF;--accent-ink:#0B2A26;--accent-soft:#11302C;--warn:#FDBA74;--warn-bar:#F08A4B;--warn-soft:#3A2410;--good:#2DD4BF;--chip:#22262B;--mark:#ECEEF1;color-scheme:dark}}
+.app.dark{--bg:#0F1113;--card:#181B1F;--ink:#ECEEF1;--muted:#A2AAB5;--line:#2A2F36;--track:#2A2F36;--accent:#2DD4BF;--accent-ink:#0B2A26;--accent-soft:#11302C;--warn:#FDBA74;--warn-bar:#F08A4B;--warn-soft:#3A2410;--good:#2DD4BF;--chip:#22262B;--mark:#ECEEF1;color-scheme:dark}
+a{color:var(--accent,#0F766E)}a:hover{color:var(--ink,#16191D)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.display{font-family:"Space Grotesk",Inter,sans-serif}
+button{font:inherit}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;text-align:left;box-sizing:border-box}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+<div class="app {{theme}}" style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 100vh">
+  <div style="flex: 1 1 232px; background: var(--card); border-right: 1px solid var(--line)">
+    <dc-import name="Nav" active="import" hint-size="100%,820px"></dc-import>
+  </div>
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+    <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+
+      <header>
+        <h1 class="display" style="margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -0.01em">Import statements</h1>
+        <p class="muted" style="margin: 4px 0 0; font-size: 15px">Claude reads each PDF. Nothing reaches your ledger until you add it.</p>
+      </header>
+
+      <section aria-label="Upload" style="border: 2px dashed var(--line); border-radius: 18px; background: var(--card); padding: 32px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+        <span style="width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
+        </span>
+        <div style="font-size: 18px; font-weight: 600">Drop statement PDFs here</div>
+        <div class="muted" style="font-size: 14px">Chase, Amex, Capital One and Bank of America · about $0.10–0.25 each</div>
+        <button type="button" style="margin-top: 6px; min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer">Choose files</button>
+      </section>
+
+      <section aria-labelledby="stm">
+        <h2 id="stm" style="margin: 0 0 12px; font-size: 18px; font-weight: 600">This month's statements</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 16px">
+          <sc-for list="{{statements}}" as="s" hint-placeholder-count="4">
+            <article class="card" style="flex: 1 1 240px; padding: 18px; display: flex; flex-direction: column; gap: 10px; border-color: {{s.border}}">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <strong style="font-size: 16px">{{s.bank}}</strong>
+                <span class="muted" style="font-size: 13px">{{s.acct}}</span>
+              </div>
+              <div class="muted num" style="font-size: 13px">{{s.period}}</div>
+              <sc-if value="{{s.busy}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500">
+                  <span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--track); border-top-color: var(--accent); animation: spin 0.9s linear infinite"></span>
+                  Reading with Claude… about 30 s
+                </div>
+              </sc-if>
+              <sc-if value="{{s.done}}" hint-placeholder-val="{{ true }}">
+                <div style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+                  Totals match the statement
+                </div>
+                <div class="num" style="font-size: 14px">{{s.counts}}</div>
+                <div class="num" style="font-size: 14px; padding-top: 10px; border-top: 1px solid var(--line)"><span class="muted">Payment due</span> <strong>{{s.due}}</strong></div>
+                <div class="num" style="font-size: 13px; font-weight: 600; color: {{s.stateColor}}">{{s.state}}</div>
+              </sc-if>
+            </article>
+          </sc-for>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="rev" style="padding: 22px 24px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+          <div>
+            <h2 id="rev" style="margin: 0; font-size: 18px; font-weight: 600">Review · Amex, Oct 22 – Nov 20</h2>
+            <p class="muted num" style="margin: 4px 0 0; font-size: 14px">21 rows · 3 need a look · 2 payments skipped</p>
+          </div>
+          <label style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; font-weight: 500; cursor: pointer">
+            <input type="checkbox" checked="{{onlyFlagged}}" onChange="{{toggleOnly}}" style="width: 18px; height: 18px; accent-color: var(--accent)">
+            Only rows that need a look
+          </label>
+        </div>
+
+        <div style="overflow-x: auto; margin-top: 12px">
+          <div style="min-width: 820px">
+            <div class="muted" style="display: grid; grid-template-columns: 40px 64px minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1.2fr) 96px; gap: 12px; padding: 10px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase">
+              <span>Add</span><span>Date</span><span>Description</span><span>Category</span><span>Subcategory</span><span style="text-align: right">Amount</span>
+            </div>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+              <div style="border-top: 1px solid var(--line); background: {{r.bg}}; padding: 0 8px; margin: 0 -8px; border-radius: 10px">
+                <div style="display: grid; grid-template-columns: 40px 64px minmax(0, 1.6fr) minmax(0, 1.1fr) minmax(0, 1.2fr) 96px; gap: 12px; align-items: center; padding: 8px 0; font-size: 15px">
+                  <label style="width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer">
+                    <input type="checkbox" checked="{{r.checked}}" onChange="{{r.toggle}}" aria-label="Add {{r.desc}}" style="width: 18px; height: 18px; accent-color: var(--accent)">
+                  </label>
+                  <span class="muted num" style="font-size: 14px">{{r.date}}</span>
+                  <div>
+                    <div style="font-weight: 600">{{r.desc}}</div>
+                    <div class="muted" style="font-size: 12px">{{r.raw}}</div>
+                  </div>
+                  <button type="button" class="pick">{{r.group}} <span aria-hidden="true">▾</span></button>
+                  <button type="button" class="pick">{{r.sub}} <span aria-hidden="true">▾</span></button>
+                  <span class="num" style="text-align: right; font-weight: 600">{{r.amount}}</span>
+                </div>
+                <sc-if value="{{r.flagged}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 0 0 10px 116px; color: var(--warn); font-size: 13px; font-weight: 600">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+                    {{r.note}}
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <sc-if value="{{showMore}}" hint-placeholder-val="{{ true }}">
+          <p class="muted" style="margin: 8px 0 0; font-size: 14px">12 more rows look fine and are hidden from this mockup.</p>
+        </sc-if>
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line)">
+          <p class="muted" style="margin: 0; font-size: 13px; max-width: 520px">Rows already in your ledger (same date, category, subcategory, amount and description) are skipped automatically when you add.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; font-weight: 600; cursor: pointer">Discard statement</button>
+            <button type="button" class="num" style="min-height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font-size: 15px; font-weight: 600; cursor: pointer">Add {{addCount}} rows to ledger</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["auto","light","dark"],"default":"auto"},"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const onlyFlagged = !!s.onlyFlagged;
+    const off = s.off || { 4: true };
+    const all = [
+      { id: 1, date: 'Nov 19', desc: 'Chipotle', raw: 'CHIPOTLE 1932', group: 'Expenses', sub: 'Eating Out', amount: '$13.85' },
+      { id: 2, date: 'Nov 17', desc: 'Amazon', raw: 'AMZN Mktp US*2K4T81', group: 'Expenses', sub: 'Amazon', amount: '$27.46' },
+      { id: 3, date: 'Nov 16', desc: 'Etsy', raw: 'ETSY.COM*SHOP 0921', group: 'Expenses', sub: 'Gift', amount: '$34.00', note: 'Claude was unsure: Gift or Home?' },
+      { id: 4, date: 'Nov 14', desc: 'Target', raw: 'TARGET 00012385', group: 'Expenses', sub: 'Home', amount: '$63.12', note: 'Possible duplicate: Target, Nov 14, $63.12 is already in your ledger (unticked)' },
+      { id: 5, date: 'Nov 13', desc: 'Uber Eats', raw: 'UBER *EATS PENDING', group: 'Expenses', sub: 'Eating Out', amount: '$24.60' },
+      { id: 6, date: 'Nov 11', desc: 'Cash back reward', raw: 'REWARD CREDIT', group: 'Expenses', sub: 'Others', amount: '−$5.20', note: 'A credit that is not a refund: check where it belongs' },
+      { id: 7, date: 'Nov 8', desc: 'Amazon refund', raw: 'AMZN Mktp US REFUND', group: 'Expenses', sub: 'Amazon', amount: '−$18.99' },
+      { id: 8, date: 'Nov 6', desc: 'Starbucks', raw: 'STARBUCKS STORE 06112', group: 'Expenses', sub: 'Eating Out', amount: '$6.45' },
+      { id: 9, date: 'Nov 2', desc: 'Amazon Prime', raw: 'AMAZON PRIME*2B7', group: 'Bills', sub: 'Amazon Prime', amount: '$14.99' }
+    ];
+    const rows = all.filter((r) => !onlyFlagged || r.note).map((r) => ({
+      date: r.date, desc: r.desc, raw: r.raw, group: r.group, sub: r.sub, amount: r.amount,
+      note: r.note || '', flagged: !!r.note,
+      bg: r.note ? 'var(--warn-soft)' : 'transparent',
+      checked: !off[r.id],
+      toggle: () => { const next = Object.assign({}, off); if (next[r.id]) delete next[r.id]; else next[r.id] = true; this.setState({ off: next }); }
+    }));
+    const addCount = 21 - Object.keys(off).length;
+    return {
+      theme: this.props.theme ?? 'auto',
+      onlyFlagged: onlyFlagged,
+      toggleOnly: () => this.setState({ onlyFlagged: !onlyFlagged }),
+      rows: rows,
+      showMore: !onlyFlagged,
+      addCount: addCount,
+      statements: [
+        { bank: 'Chase', acct: 'Chase Credito', period: 'Oct 15 – Nov 14', counts: '31 transactions · 1 refund', due: 'Dec 4 · $642.18 (min $35.00)', state: 'Added to ledger Nov 18', stateColor: 'var(--muted)', done: true, busy: false, border: 'var(--line)' },
+        { bank: 'American Express', acct: 'Amex', period: 'Oct 22 – Nov 20', counts: '21 transactions · 1 refund · 1 credit', due: 'Dec 9 · $318.40 (min $40.00)', state: '3 rows need a look ↓', stateColor: 'var(--warn)', done: true, busy: false, border: 'var(--warn-bar)' },
+        { bank: 'Capital One', acct: 'Quicksilver', period: 'Oct 18 – Nov 17', counts: '17 transactions', due: 'Dec 12 · $187.06 (min $25.00)', state: 'Added to ledger Nov 18', stateColor: 'var(--muted)', done: true, busy: false, border: 'var(--line)' },
+        { bank: 'Bank of America', acct: 'BofA Credito', period: 'Oct 25 – Nov 24', counts: '', due: '', state: '', stateColor: 'var(--muted)', done: false, busy: true, border: 'var(--line)' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

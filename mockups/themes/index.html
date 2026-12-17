@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget theme mockups</title>
+<style>
+:root{--bg:#F4F5F7;--card:#FFFFFF;--ink:#16191D;--muted:#596270;--line:#E1E4E8}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1B1E22;--ink:#ECEEF1;--muted:#A2AAB5;--line:#2A2F36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:40px 16px 64px}
+h1{margin:0;font-size:28px}
+p{color:var(--muted);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:28px}
+a.card{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--ink)}
+a.card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sw{display:flex;gap:6px}
+.sw i{width:34px;height:34px;border-radius:8px;border:1px solid rgba(127,127,127,.35)}
+h2{margin:0;font-size:20px}
+.open{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Budget website: theme mockups</h1>
+  <p>Same pages and layout in every theme. Made-up amounts, your real categories. Each page has a theme switcher in the bottom-right corner.</p>
+  <div class="grid">
+    <a class="card" href="theme-1-receipt.html">
+      <div class="sw" aria-hidden="true"><i style="background:#D9DEE4"></i><i style="background:#FFFFFF"></i><i style="background:#1E2024"></i><i style="background:#2E3BC9"></i><i style="background:#C8321E"></i></div>
+      <h2>1. Receipt</h2>
+      <p>A printed receipt from a register: torn zig-zag edges, a wide store-name headline, typewriter amounts with dotted leaders, and a blue PAID stamp on settled bills.</p>
+      <span class="open">Open Receipt →</span>
+    </a>
+    <a class="card" href="theme-2-banknote.html">
+      <div class="sw" aria-hidden="true"><i style="background:#E3EBE6"></i><i style="background:#F7FAF8"></i><i style="background:#17302A"></i><i style="background:#2F5D50"></i><i style="background:#4E3F86"></i><i style="background:#A3271F"></i></div>
+      <h2>2. Banknote</h2>
+      <p>Security paper and engraved type: a pale green ground, guilloché patterns and an inner frame on the headline numbers, Bodoni figures, and a red serial number on each month.</p>
+      <span class="open">Open Banknote →</span>
+    </a>
+    <a class="card" href="theme-3-arcade.html">
+      <div class="sw" aria-hidden="true"><i style="background:#E8F4FF"></i><i style="background:#FFD23F"></i><i style="background:#FF9FCB"></i><i style="background:#8EE3BF"></i><i style="background:#3A3AF5"></i><i style="background:#121212"></i></div>
+      <h2>3. Arcade</h2>
+      <p>A game menu for your money: thick outlines, hard shadows that press in when clicked, progress bars split into blocks like an XP meter, and a bright color for each headline number.</p>
+      <span class="open">Open Arcade →</span>
+    </a>
+    <a class="card" href="theme-4-lamplight.html">
+      <div class="sw" aria-hidden="true"><i style="background:#11132A"></i><i style="background:#191C3A"></i><i style="background:#EEEDF7"></i><i style="background:#FFC46B"></i><i style="background:#8EA2FF"></i><i style="background:#FF8A5C"></i></div>
+      <h2>4. Lamplight</h2>
+      <p>For checking your budget late at night: deep indigo, a warm desk-lamp amber for actions, periwinkle bars, wide Unbounded numerals, and a ring around the month that fills as the month goes by.</p>
+      <span class="open">Open Lamplight →</span>
+    </a>
+  </div>
+</main>
+</body>
+</html>

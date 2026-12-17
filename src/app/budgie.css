@@ -1,0 +1,66 @@
+/* Budgie look: Apple-style type, soft surfaces, pill controls, frosted side menu. Loaded after the palettes so it only reshapes, never recolors. */
+:root {
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --font-num: var(--font-body);
+  --font-label: var(--font-body);
+  --radius: 22px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 30px rgba(0, 0, 0, .06);
+  --card-border: 0;
+  --seg-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+  --display-weight: 700;
+  --display-tracking: -.022em;
+  --h1-size: 34px;
+  --big-size: 40px;
+  --label-case: none;
+  --label-tracking: 0;
+  --bar-h: 6px;
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --fill: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+@media (prefers-color-scheme: dark) { :root { --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 30px rgba(0, 0, 0, .4); } }
+[data-mode=dark] { --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 30px rgba(0, 0, 0, .4); }
+body { font-size: 15px; letter-spacing: -.005em; }
+.th { font-size: 13px; font-weight: 500; }
+
+/* side menu: frosted glass, stays in view while the page scrolls */
+.nav { background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); border-right: 1px solid var(--line); position: sticky; top: 0; align-self: flex-start; height: 100vh; overflow-y: auto; }
+[data-palette=navy] .nav { background: var(--nav-bg); }
+.brand-name { font-size: 19px; font-weight: 650; }
+.nav-link { min-height: 40px; border-radius: 10px; font-size: 14.5px; transition: background .2s; }
+.nav-link svg { stroke-width: 1.75; }
+.nav-link[aria-current=page] { font-weight: 600; }
+.nav-note { background: transparent; padding: 10px 12px; font-size: 12.5px; }
+.who-btn { border-color: transparent; background: var(--fill); }
+@media (max-width: 720px) { .nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* page title and cards */
+h1 { font-size: var(--h1-size); }
+.card { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; }
+.big, .kpi .num { letter-spacing: -.03em; }
+.sub { font-size: 15px; }
+
+/* controls: pill buttons, filled inputs, segmented control */
+.btn, .chip-btn { border: 0; border-radius: 999px; background: var(--fill); padding: 0 18px; transition: background .2s, transform .15s; }
+.btn:hover, .chip-btn:hover { background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.icon-btn { border-radius: 50%; }
+.seg { border-radius: 12px; background: var(--fill); }
+.seg button { border-radius: 9px; min-height: 36px; }
+.field, .pick, .textarea { border: 0; background: var(--fill); border-radius: var(--radius-sm); transition: box-shadow .2s; }
+.field:focus-within, .textarea:focus { box-shadow: 0 0 0 4px var(--accent-soft), 0 0 0 1.5px var(--accent); }
+.field input:focus-visible, .field select:focus-visible { outline: none; }
+.chip, .tag { background: var(--fill); }
+.banner { border-radius: var(--radius); }
+.bar > i { transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.tx-row { transition: background .15s; }
+.tx-row:hover { background: color-mix(in srgb, var(--muted) 7%, transparent); }
+
+/* floating details card and dialogs: frosted */
+.floating-panel { background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0, 0, 0, .18); }
+dialog.modal-dialog { border: 0; border-radius: var(--radius); box-shadow: 0 30px 80px rgba(0, 0, 0, .25); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

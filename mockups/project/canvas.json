@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-30T15:00:00Z"},
+  "title": "Budget Website Mockups",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1240, "title": "1 · Overview", "expand": "fill", "is_interactive": true},
+    "Transactions.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1180, "title": "2 · Transactions", "expand": "fill", "is_interactive": true},
+    "Import.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1260, "title": "3 · Import statements", "expand": "fill", "is_interactive": true},
+    "Savings.dc.html": {"x": 4560, "y": 0, "w": 1440, "h": 1300, "title": "4 · Savings & Net worth", "expand": "fill", "is_interactive": true},
+    "Bills.dc.html": {"x": 0, "y": 1420, "w": 1440, "h": 1240, "title": "5 · Bills & Subscriptions", "expand": "fill", "is_interactive": true},
+    "Ask.dc.html": {"x": 1520, "y": 1420, "w": 1440, "h": 1040, "title": "6 · Ask (Gemini)", "expand": "fill", "is_interactive": true},
+    "Settings.dc.html": {"x": 3040, "y": 1420, "w": 1440, "h": 1180, "title": "7 · Settings", "expand": "fill", "is_interactive": true},
+    "Nav.dc.html": {"x": 4560, "y": 1420, "w": 248, "h": 820, "title": "Shared menu (used on every page)", "is_interactive": true}
+  },
+  "order": ["Main.dc.html", "Transactions.dc.html", "Import.dc.html", "Savings.dc.html", "Bills.dc.html", "Ask.dc.html", "Settings.dc.html", "Nav.dc.html"],
+  "notes": {
+    "title": {"x": 0, "y": -300, "text": "Budget website mockups (made-up numbers, your real categories)", "kind": "title1", "maxW": 6000}
+  },
+  "designSystems": []
+}

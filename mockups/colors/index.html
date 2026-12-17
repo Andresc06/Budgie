@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget color options</title>
+<style>
+:root{--bg:#F4F5F7;--card:#FFFFFF;--ink:#16191D;--muted:#596270;--line:#E1E4E8}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1B1E22;--ink:#ECEEF1;--muted:#A2AAB5;--line:#2A2F36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:40px 16px 64px}
+h1{margin:0;font-size:28px}
+p{color:var(--muted);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+a.card{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--ink)}
+a.card:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sw{display:flex;gap:6px}
+.sw i{width:30px;height:30px;border-radius:8px;border:1px solid rgba(127,127,127,.35)}
+.mode{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+h2{margin:0;font-size:19px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Color options for the first design</h1>
+  <p>Same layout, fonts and shapes as the first mockup. Only the colors change. Each page has a switcher in the bottom-right corner for colors and for Light / Dark.</p>
+  <div class="grid">
+    <a class="card" href="color-1-teal.html">
+      <span class="mode">Light</span><div class="sw" aria-hidden="true"><i style="background:#F5F6F8"></i><i style="background:#FFFFFF"></i><i style="background:#FFFFFF"></i><i style="background:#0F766E"></i><i style="background:#E2F3F0"></i><i style="background:#C2410C"></i></div>
+      <span class="mode">Dark</span><div class="sw" aria-hidden="true"><i style="background:#0F1113"></i><i style="background:#181B1F"></i><i style="background:#181B1F"></i><i style="background:#2DD4BF"></i><i style="background:#11302C"></i><i style="background:#F08A4B"></i></div>
+      <h2>1. Teal</h2>
+      <p>The original colors, for comparison.</p>
+    </a>
+    <a class="card" href="color-2-ocean.html">
+      <span class="mode">Light</span><div class="sw" aria-hidden="true"><i style="background:#F3F6FA"></i><i style="background:#FFFFFF"></i><i style="background:#FFFFFF"></i><i style="background:#2457D6"></i><i style="background:#E6EDFC"></i><i style="background:#C2410C"></i></div>
+      <span class="mode">Dark</span><div class="sw" aria-hidden="true"><i style="background:#0D1117"></i><i style="background:#151B24"></i><i style="background:#151B24"></i><i style="background:#6EA1FF"></i><i style="background:#15264A"></i><i style="background:#F08A4B"></i></div>
+      <h2>2. Ocean</h2>
+      <p>Calm blue with cool grays. Green for good news, orange for over budget.</p>
+    </a>
+    <a class="card" href="color-3-navy.html">
+      <span class="mode">Light</span><div class="sw" aria-hidden="true"><i style="background:#F3F5F8"></i><i style="background:#FFFFFF"></i><i style="background:#0F1B2D"></i><i style="background:#0E7C57"></i><i style="background:#E0F3EB"></i><i style="background:#C2410C"></i></div>
+      <span class="mode">Dark</span><div class="sw" aria-hidden="true"><i style="background:#0B1220"></i><i style="background:#121A2A"></i><i style="background:#070D18"></i><i style="background:#34D399"></i><i style="background:#0F2E25"></i><i style="background:#F08A4B"></i></div>
+      <h2>3. Navy & Emerald</h2>
+      <p>Dark navy menu with money-green highlights.</p>
+    </a>
+    <a class="card" href="color-4-plum.html">
+      <span class="mode">Light</span><div class="sw" aria-hidden="true"><i style="background:#F7F6FB"></i><i style="background:#FFFFFF"></i><i style="background:#FFFFFF"></i><i style="background:#6D3FD1"></i><i style="background:#EFE9FC"></i><i style="background:#C2410C"></i></div>
+      <span class="mode">Dark</span><div class="sw" aria-hidden="true"><i style="background:#110F17"></i><i style="background:#1A1722"></i><i style="background:#1A1722"></i><i style="background:#B49CFF"></i><i style="background:#2A2142"></i><i style="background:#F08A4B"></i></div>
+      <h2>4. Plum</h2>
+      <p>Soft violet accent on lavender-gray.</p>
+    </a>
+    <a class="card" href="color-5-berry.html">
+      <span class="mode">Light</span><div class="sw" aria-hidden="true"><i style="background:#FAF6F7"></i><i style="background:#FFFFFF"></i><i style="background:#FFFFFF"></i><i style="background:#BE185D"></i><i style="background:#FCE7F1"></i><i style="background:#B86E00"></i></div>
+      <span class="mode">Dark</span><div class="sw" aria-hidden="true"><i style="background:#140F12"></i><i style="background:#1E171B"></i><i style="background:#1E171B"></i><i style="background:#F472B6"></i><i style="background:#3A1528"></i><i style="background:#F5B83D"></i></div>
+      <h2>5. Berry</h2>
+      <p>Raspberry accent on a blush background. Over-budget turns amber so it never looks like the accent.</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

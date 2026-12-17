@@ -1,0 +1,26 @@
+export const GROUPS = ['Income', 'Expenses', 'Bills', 'Savings', 'Investments', 'Debts'] as const;
+export type Group = (typeof GROUPS)[number];
+
+export const PALETTES = ['budgie', 'teal', 'ocean', 'navy', 'plum', 'berry'] as const;
+export type PaletteId = (typeof PALETTES)[number];
+
+export const MODES = ['auto', 'light', 'dark'] as const;
+export type Mode = (typeof MODES)[number];
+
+export const ACCOUNT_TYPES = ['credit', 'checking', 'savings', 'cash', 'investment'] as const;
+export type AccountType = (typeof ACCOUNT_TYPES)[number];
+
+export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
+  credit: 'Credit card',
+  checking: 'Checking',
+  savings: 'Savings',
+  cash: 'Cash',
+  investment: 'Investment',
+};
+
+export const AVATAR_COLORS = ['#0F766E', '#BE185D', '#6D3FD1', '#2457D6', '#C2410C', '#334155'];
+
+export const isGroup = (v: unknown): v is Group => typeof v === 'string' && (GROUPS as readonly string[]).includes(v);
+
+/** Statement PDFs read per upload. */
+export const MAX_FILES_PER_RUN = 4;

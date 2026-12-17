@@ -1,0 +1,85 @@
+/* App-specific styles on top of the approved mockup design (mockup.css + palettes.css). */
+:root {
+  --font-body: "Inter Variable", Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", Inter, sans-serif;
+  --font-num: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-label: "Inter Variable", Inter, system-ui, sans-serif;
+}
+html { background: var(--bg); }
+body { margin: 0; min-height: 100vh; }
+a.btn, a.banner, a.nav-link, a.brand, a.mi, a.chip-btn { text-decoration: none; }
+.nav-link.soon { opacity: .55; cursor: default; }
+.nav-link.soon:hover { background: transparent; }
+.soon-tag { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--nav-sub); }
+.who-menu { position: relative; }
+.who-menu > summary { list-style: none; cursor: pointer; }
+.who-menu > summary::-webkit-details-marker { display: none; }
+.menu form { margin: 0; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; }
+.alert-error { background: var(--warn-soft); color: var(--warn); }
+.alert-ok { background: var(--accent-soft); color: var(--link); }
+.field select, select.field { appearance: none; -webkit-appearance: none; width: 100%; border: 0; outline: none; background: transparent; font-size: 15px; color: var(--ink); min-height: 40px; cursor: pointer; }
+.field-select { position: relative; }
+.field-select::after { content: "▾"; position: absolute; right: 12px; pointer-events: none; color: var(--muted); }
+.field-select select { padding-right: 20px; }
+.field textarea { width: 100%; border: 0; outline: none; background: transparent; resize: vertical; padding: 10px 0; }
+dialog.modal-dialog { border: 1px solid var(--line); padding: 0; border-radius: var(--radius); background: var(--surface); color: var(--ink); width: min(580px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-shadow: 0 24px 64px rgba(0, 0, 0, .3); }
+dialog.modal-dialog::backdrop { background: rgba(10, 12, 16, .5); }
+dialog.modal-dialog .modal { box-shadow: none; border: 0; width: 100%; max-height: none; }
+.tx-row { cursor: default; }
+.tx-row.open { background: var(--accent-soft); }
+.tx-row .linkish { text-decoration: none; user-select: none; }
+.tx-row .linkish:hover { text-decoration: underline; }
+/* Double-click opens the details panel. Touch screens have no reliable double-click, so they get a small Details button. */
+.tx-open-btn { display: none; padding: 4px 0; border: 0; background: none; color: var(--accent); font-weight: 600; cursor: pointer; }
+@media (hover: none) { .tx-open-btn { display: inline-block; } }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.inline-form { display: flex; gap: 8px; align-items: center; margin: 0; }
+.sub-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--rule); }
+.sub-row .field { min-height: 40px; }
+.right { text-align: right; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); color: var(--ink); }
+a.tile { text-decoration: none; }
+.pal-form { display: contents; }
+.file-pick { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 2px dashed var(--line); border-radius: var(--radius-sm); background: var(--inset); }
+.report { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.report div { padding: 12px 14px; border-radius: var(--radius-sm); background: var(--inset); }
+.report b { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.notes-list { margin: 0; padding-left: 20px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
+.wizard-step[hidden] { display: none; }
+@media (max-width: 720px) {
+  .brow { grid-template-columns: 1fr; gap: 6px; }
+  .trow, .txrow, .irow { min-width: 640px; }
+}
+.seg a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--radius-sm); color: var(--muted); font-weight: 600; font-size: 14px; text-decoration: none; }
+.seg a[aria-selected=true] { background: var(--surface); color: var(--ink); box-shadow: var(--seg-shadow); }
+.seg a:hover { color: var(--ink); }
+code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+
+/* Phones: the menu becomes a compact strip instead of a tall block above every page. */
+@media (max-width: 720px) {
+  .app { display: block; }
+  .nav { display: flex; width: 100%; min-width: 0; box-sizing: border-box; gap: 10px; padding: 12px 16px; border-right: 0; border-bottom: var(--nav-border, 1px solid var(--line)); }
+  .nav .nav-list { min-width: 0; max-width: 100%; }
+  .nav .nav-note { display: none; }
+  .nav .nav-list { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 2px; scrollbar-width: none; }
+  .nav .nav-list::-webkit-scrollbar { display: none; }
+  .nav .nav-link { flex: 0 0 auto; min-height: 40px; padding: 0 12px; white-space: nowrap; }
+  .nav .nav-link.soon { display: none; }
+  .brand { padding: 0 4px; }
+  h1 { font-size: 26px; }
+}
+
+/* Radio buttons shown as a segmented control */
+.seg label:has(input:checked) .seg-opt { background: var(--surface); color: var(--ink); box-shadow: var(--seg-shadow); }
+.seg-opt { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--radius-sm); color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; }
+.seg label:has(input:focus-visible) .seg-opt { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Only the card's own radio highlights it, not radios nested inside (e.g. "Start empty"). */
+.choice:has(input[type=radio]:checked){border-color:var(--line)}
+.choice:has(> input[type=radio]:checked){border-color:var(--accent)}
+
+/* The transaction details card floats in front of the list, next to where you double-clicked. */
+.floating-panel { position: fixed; z-index: 40; left: 50%; top: 80px; width: 400px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 18px 50px rgba(15, 23, 42, .28); }
+@media (max-width: 699px) { .floating-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 85vh; } }

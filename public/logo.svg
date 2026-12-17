@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Budgie">
+  <rect width="64" height="64" rx="15" fill="#30b46c"/>
+  <path d="M15 40c0-11 8-19 19-19 6 0 10 2.6 12.5 6.4L53 30l-6.4 2.2C46 42.4 39 50 29 50c-8 0-14-4-14-10z" fill="#fff"/>
+  <path d="M26 38c4 .2 8-1.6 11-5-1 6-5.500 10-11 10.500z" fill="#30b46c" opacity=".35"/>
+  <circle cx="39.500" cy="29" r="2.200" fill="#1d2b24"/>
+  <path d="M24 49l-5 7M31 50l-3 6.500" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>
