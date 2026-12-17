@@ -4,8 +4,10 @@ import { monthKey, monthLabel, todayIso } from '@/lib/dates';
 import { getSummary } from '@/lib/db/repo/summaries';
 import { listProfiles } from '@/lib/db/repo/profiles';
 import { Icon } from '@/components/Icon';
+import { isDemo } from '@/lib/demo-mode';
 import { Chat, Rich } from './Chat';
 import { SummaryButton } from './SummaryButton';
+import { PayloadPreview } from './PayloadPreview';
 import { setMerchantsAction } from './actions';
 
 export const metadata = { title: 'Ask' };
@@ -55,8 +57,9 @@ export default async function AskPage() {
               <p style={{ margin: '0 0 8px', fontSize: 14 }}>Merchant names and their totals are <strong>{me.aiShareMerchants ? 'shared' : 'not shared'}</strong>{me.aiShareMerchants ? '' : ' (needed for questions like “how much at Starbucks?”)'}.</p>
               <button className="btn btn-sm" type="submit">{me.aiShareMerchants ? 'Stop sharing merchant names' : 'Share merchant names'}</button>
             </form>
+            <PayloadPreview />
             <p className="muted" style={{ margin: 0, fontSize: 12 }}>On the free tier Google may use what you send to improve its products, and people may review it.</p>
-            {!hasKey && <div className="alert alert-error">No Gemini key yet. Get a free one at aistudio.google.com, put <code>GEMINI_API_KEY=…</code> in <code>.env.local</code> (or your host’s settings), then restart the app.</div>}
+            {!hasKey && !isDemo() && <div className="alert alert-error">No Gemini key yet. Get a free one at aistudio.google.com, put <code>GEMINI_API_KEY=…</code> in <code>.env.local</code> (or your host’s settings), then restart the app.</div>}
           </section>
         </div>
       </div>

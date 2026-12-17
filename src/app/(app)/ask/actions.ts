@@ -24,6 +24,13 @@ export async function askQuestionAction(question: string): Promise<Answer> {
   return await askGemini(c.client, buildQuestionPrompt(facts, q));
 }
 
+/** Shows the exact text that would be sent to Gemini for a question. Nothing is sent. */
+export async function previewPayloadAction(question: string): Promise<string> {
+  const me = await requireProfile();
+  const facts = await buildFacts(getDb(), me.id, todayIso(), { shareMerchants: me.aiShareMerchants });
+  return buildQuestionPrompt(facts, String(question ?? '').trim().slice(0, 500) || 'Where did my money go last month?');
+}
+
 export interface SummaryState { error?: string; ok?: boolean }
 
 /** Writes (or refreshes) the saved summary of the current month. */

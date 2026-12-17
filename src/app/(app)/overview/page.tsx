@@ -12,6 +12,7 @@ import { listTransactions } from '@/lib/db/repo/transactions';
 import { listCategories } from '@/lib/db/repo/setup';
 import { defaultMonth } from '@/lib/month';
 import { Icon } from '@/components/Icon';
+import { monthInsights } from '@/lib/db/repo/insights';
 
 export const metadata = { title: 'Overview' };
 
@@ -39,7 +40,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
   const prev = addMonths(month, -1);
   const compareDay = month === thisMonth ? Number(today.slice(8)) : daysInMonth(prev);
   // everything below is independent, so it is fetched together (each query to a hosted database is a trip)
-  const [s, prevSummary, prevSpent, roll, recent, categories, withData, bills, profiles] = await Promise.all([
+  const [s, prevSummary, prevSpent, roll, recent, categories, withData, bills, profiles, insights] = await Promise.all([
     monthSummary(db, me.id, month),
     monthSummary(db, me.id, prev),
     spentThroughDay(db, me.id, prev, Math.min(compareDay, daysInMonth(prev))),
@@ -49,6 +50,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
     monthsWithData(db, me.id),
     db.prepare('SELECT name, due_day AS dueDay, amount_cents AS amountCents FROM bills WHERE profile_id = ? AND due_day IS NOT NULL').all(me.id) as Promise<{ name: string; dueDay: number; amountCents: number | null }[]>,
     listProfiles(db),
+    month === thisMonth ? monthInsights(db, me.id, today) : Promise.resolve([]),
   ]);
   const noSetupYet = Object.values(categories).every((l) => l.length === 0) && withData.length === 0;
 
@@ -97,6 +99,21 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           <span style={{ flex: 1 }}><strong>{plural(s.uncategorizedCount, 'transaction')}</strong> ({formatCents(s.uncategorizedCents)}) {s.uncategorizedCount === 1 ? 'has' : 'have'} no category yet and {s.uncategorizedCount === 1 ? 'is' : 'are'} not counted below.</span>
           <span className="cta">Sort them out →</span>
         </Link>
+      )}
+
+      {insights.length > 0 && (
+        <section className="card" aria-labelledby="heads-up" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 id="heads-up" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="info" size={18} /> Heads-up <span className="muted small" style={{ fontWeight: 400 }}>worked out on this computer from your own history</span></h2>
+          <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {insights.slice(0, 4).map((i) => (
+              <li key={`${i.grp}|${i.sub}`}>
+                {i.kind === 'overspend'
+                  ? <><strong>{i.sub}</strong> is on pace to finish around {formatCents(i.projectedCents)}, {formatCents(i.overCents)} over the {formatCents(i.plannedCents!)} you planned.</>
+                  : <><strong>{i.sub}</strong> is already {formatCents(i.spentCents)} this month, {formatCents(i.overCents)} more than a typical month ({formatCents(i.projectedCents)}).</>}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section className="row" aria-label="This month in numbers">
