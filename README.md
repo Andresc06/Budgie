@@ -1,13 +1,42 @@
-# Budget (the website)
+# Budgie
 
-A personal budget that runs on your own computer. Your data lives in one file on this machine.
-It replaces working in the Google Sheet: transactions, categories, accounts, monthly planned amounts, and one
-profile per person, each private to its owner.
+A private budget app for a household: import your bank data, see where the money goes, split costs with other
+people, and ask questions in plain English. Built with Next.js, TypeScript and SQLite/Turso.
 
-## Run it
+![Overview](docs/img/overview.png)
+
+**What makes it different**
+- **Privacy first.** Every person has their own profile and only sees what is shared with them. The AI only receives totals, never transactions, and a button shows the exact message before it is sent.
+- **Heads-up alerts, no AI needed.** "Eating Out is on pace to finish $96 over plan" and "Shopping is far above a normal month", worked out from your own history.
+- **Imports that are safe to repeat.** Spreadsheet, bank CSV and statement PDFs; importing the same file twice adds nothing.
+- **Money is exact.** Whole cents everywhere, never decimals.
+- ~420 automated tests, strict security headers, and a documented threat model.
+
+| | |
+|---|---|
+| ![Ask](docs/img/ask.png) | ![Shared](docs/img/shared.png) |
+| *Ask: preview exactly what the AI would see* | *Shared balances and splits* |
+
+Read next: **[ARCHITECTURE.md](ARCHITECTURE.md)** (how it works and why, in plain words) and **[SECURITY.md](SECURITY.md)**.
+
+## Try the demo (no account, no real data)
+Demo mode runs on a throwaway in-memory database full of made-up numbers, and switches off uploads, paid AI calls and
+account changes. It ignores any real database or API keys in the environment.
 
 ```bash
-cd web
+npm install
+BUDGIE_DEMO=1 npm run build
+BUDGIE_DEMO=1 npm start        # open http://127.0.0.1:3000 and press "Try the demo"
+```
+
+To put it online (for example on Vercel), create a **separate project** and set only `BUDGIE_DEMO=1`. Do not add
+database or API-key settings to it. Data resets whenever the server restarts.
+
+---
+
+## Run it (your own copy)
+
+```bash
 npm install        # first time only
 npm run build      # first time, and after any update
 npm start          # then open http://127.0.0.1:3000
@@ -19,32 +48,31 @@ On the very first visit it asks you to create your profile, then offers to impor
 `npm run dev` runs the same thing in development mode.
 
 The server only listens on `127.0.0.1`, so nothing else on your network can reach it yet.
-(Opening it to your sister's phone comes later and needs passwords, which already exist, plus an encrypted connection.)
+(Opening it to another person's phone is covered below and needs passwords, which already exist, plus an encrypted connection.)
 
 ## Where your data is
 
-`web/data/budget.db` (SQLite). **Settings › Data & keys › Back up now** saves a copy in `web/data/backups/`.
+`data/budget.db` (SQLite). **Settings › Data & keys › Back up now** saves a copy in `data/backups/`.
 To use a different location: `BUDGET_DB=/path/to/budget.db npm start`.
 
 ## Everyday commands
 
 | Command | What it does |
 |---|---|
-| `npm run import:xlsx -- "/path/Budget 2026.xlsx" "Andres"` | Import a spreadsheet into a profile without opening the site |
-| `npm run reset-password -- "Andres"` | Set a new password (only possible on this computer) |
+| `npm run import:xlsx -- "/path/Budget 2026.xlsx" "Alex"` | Import a spreadsheet into a profile without opening the site |
+| `npm run reset-password -- "Alex"` | Set a new password (only possible on this computer) |
 | `npm test` | Unit tests |
 | `BUDGET_XLSX="/path/Budget 2026.xlsx" npx vitest run tests/real-file.test.ts` | Check the importer against your real file, month by month |
 | `npm run typecheck` | Type-check |
 | `npm run cert` / `npm run serve:lan` | Certificate and HTTPS server for other devices (see above) |
-| `npm run build:css` | Regenerate the design CSS from `mockups/` |
 
 ## Sharing with someone (splits)
 
 - On any transaction: **Split with someone** › Equal, Amount, Percent or All for them. Your budget then counts only your part
   (an $80 charge with $25 hers counts $55 for you), and they get their own entry right away, marked new.
-- **Shared** page: one balance ("Sister owes you $25.00"), what each of you paid for the other, and **Record payment**
+- **Shared** page: one balance ("Sam owes you $25.00"), what each of you paid for the other, and **Record payment**
   (partial payments are fine). They can **Dispute** an item (it stays out of the balance until you mark it resolved).
-- **Settings › Rules** can split automatically: "if the statement says NETFLIX, split equally with Sister". You can change the
+- **Settings › Rules** can split automatically: "if the statement says NETFLIX, split equally with Sam". You can change the
   split on each row when you review an import.
 - Each person only sees what is shared, never the other's other transactions. A shared entry can't be edited (amount, date,
   description) or deleted by the person it was shared with; they dispute it instead.
@@ -64,35 +92,35 @@ To use a different location: `BUDGET_DB=/path/to/budget.db npm start`.
 
 ## Ask (Gemini, free tier)
 
-1. Get a free key at aistudio.google.com and put `GEMINI_API_KEY=...` in `web/.env.local`, then restart. The model is `gemini-flash-latest`;
+1. Get a free key at aistudio.google.com and put `GEMINI_API_KEY=...` in `.env.local`, then restart. The model is `gemini-flash-latest`;
    set `GEMINI_MODEL=...` if Google renames it.
 2. **Ask** answers questions in plain English and writes a saved five-bullet summary of the month (Refresh to rewrite it).
 3. Gemini only gets totals worked out on your computer: monthly and per-category totals, planned amounts, goals, net worth and the
    shared balance as numbers. Never transactions, descriptions, account names or profile names, and nothing from another profile.
    Merchant names are sent only if you press **Share merchant names** (off by default).
-4. On the free tier Google may use what you send to improve its products. There's a limit of 30 requests per person per hour.
+4. On the free tier Google may use what you send to improve its products. There's a limit of 30 requests per person per hour (counted in memory: it restarts with the server, and each server copy counts separately).
 
 Testing without a key: `BUDGET_FAKE_GEMINI_FILE=/path/answer.txt` answers everything with that text (add `BUDGET_FAKE_GEMINI_LOG=/path/log` to record each prompt).
 
-## Open it to your sister (her own phone or laptop, home Wi-Fi)
+## Open it to another person (their own phone or laptop, home Wi-Fi)
 
-Nothing is opened to the network until you run these. Your Mac has to be on and awake while she uses it.
+Nothing is opened to the network until you run these. Your Mac has to be on and awake while they use it.
 
-1. `npm run build` (once, and after updates), then `npm run cert`. This makes a private certificate in `web/data/certs/`.
+1. `npm run build` (once, and after updates), then `npm run cert`. This makes a private certificate in `data/certs/`.
 2. `npm run serve:lan` prints the addresses to open, like `https://192.168.1.20:3443`. Stop it with Ctrl+C.
    Your Mac may ask whether to allow incoming connections: choose Allow.
-3. On her device, install the ONE file `web/data/certs/rootCA.pem` (send it to her by AirDrop or email) so her browser trusts the app:
+3. On their device, install the ONE file `data/certs/rootCA.pem` (send it to them by AirDrop or email) so their browser trusts the app:
    - **iPhone/iPad:** open the file, Settings › "Profile Downloaded" › Install, then Settings › General › About › Certificate Trust Settings › turn on "Budget home CA".
    - **Android:** Settings › Security › Encryption & credentials › Install a certificate › CA certificate.
    - **Mac:** double-click it, add it to Keychain Access, open it and set Trust to "Always Trust". **Windows:** double-click › Install › Trusted Root Certification Authorities.
-4. She opens the address, picks her profile, and logs in with her own password.
+4. They open the address, pick their profile, and log in with their own password.
 
 The certificate is good for 397 days; run `npm run cert` again and restart before it expires (her device keeps trusting the same authority).
 Away from home you'd need something like Tailscale; that isn't set up. To keep the Mac awake while it serves: `caffeinate -s npm run serve:lan`.
 
 ## Importing statement PDFs (Claude)
 
-1. Put your key in `web/.env.local` (copy `.env.example`): `ANTHROPIC_API_KEY=sk-ant-...`, then restart the app.
+1. Put your key in `.env.local` (copy `.env.example`): `ANTHROPIC_API_KEY=sk-ant-...`, then restart the app.
 2. **Import** › choose up to 4 PDFs › **Read statements**. This is the step that costs money (about $0.10-0.25 per statement).
 3. Review the rows (yellow ones need a look), fix categories, untick rows you don't want, **Add rows to transactions**.
 
@@ -168,7 +196,7 @@ src/lib/db/         schema + migrations (migrations.ts) and one repo file per ar
 src/lib/xlsx/       spreadsheet reader, fingerprints, importer
 src/lib/auth/       passwords (scrypt), sessions, login rate limit
 tests/              unit tests (the real-file test only runs when BUDGET_XLSX is set)
-mockups/            the approved HTML designs
+docs/               screenshots, architecture and security notes
 ```
 
 Add new database changes as a new entry at the END of `MIGRATIONS` in `src/lib/db/migrations.ts`; never edit an old one.
@@ -202,3 +230,13 @@ Budgie is the hosted-ready copy of the budget app. The data layer moved from syn
 - **Order of precedence for a category:** your rules, then what you chose for that merchant before, then Gemini's suggestion (marked “Suggested by Gemini”), otherwise “Pick a category”. Nothing is added until you review it.
 - Without a key, or if Gemini is down, the import still works and names are tidied with simple rules (`tidyMerchant`: removes `TST*`, `SQ *`, `AplPay`, `****`, `#store numbers`, and turns SHOUTING into Title Case).
 - On Gemini's free plan, Google may use what it receives to improve its products; untick the box to keep merchant text out of it.
+
+## Security notes
+- **Passwords:** scrypt-hashed, 8–256 characters. Sessions are random tokens (only their hash is stored), last 30 days, and are all ended when a password changes.
+- **Guessing limit:** 5 tries per profile per 15 minutes, applied to the login screen *and* to every other place a password is asked for again (change password, remove password, delete another profile).
+- **Browser protections:** every response carries a strict Content-Security-Policy, `X-Frame-Options: DENY`, `nosniff`, no-referrer, and HSTS over HTTPS (`src/proxy.ts`).
+- **Host check (DNS rebinding):** on a computer-hosted app, requests are only answered for `localhost`, `127.0.0.1`, home-network addresses and `*.local` names. Add others with `BUDGIE_ALLOWED_HOSTS=name1,name2`. A hosted site (Turso) skips this.
+- **Open to the Wi-Fi (`npm run serve:lan`)** always requires a password on every profile.
+- **Files:** the database file is created readable only by you (`0600`); keep `.env.local` the same (`chmod 600 .env.local`).
+- **Uploads** are limited to 15 MB per file. Spreadsheet exports neutralise formulas (`=`, `+`, `-`, `@`).
+- **Known trade-offs:** the login screen lists profile names (needed for "Who's using Budgie?"); and because the guessing limit is per profile, someone who knows a profile name can keep it locked for 15 minutes at a time.
