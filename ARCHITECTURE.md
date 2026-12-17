@@ -1,47 +1,59 @@
-# How Budgie works (the short version)
+# How Budgie works
 
-## The 30-second pitch
-Budgie is a private budgeting app for a household. It replaces a Google Sheet: you import your transactions
-(spreadsheet, bank CSV or statement PDF), it sorts and totals them, and it can split costs with other people.
-Each person has their own profile and **can only ever see their own data plus what was shared with them**.
-It also has an "Ask" feature powered by an AI, but the AI **never sees your transactions, only totals**, and you can
-preview the exact message before anything is sent.
+A plain explanation of how the app is put together and why. It is written so it can be read top to bottom, or used
+to look up one topic.
 
-## The one-minute tour (what to say when someone asks "how is it built?")
-- **Next.js (React) app, TypeScript everywhere.** Pages render on the server and talk to the database directly.
-- **One small database layer.** SQLite on my laptop, Turso (hosted SQLite) in production. Same code for both, because
-  the app only talks to a tiny interface (`prepare / get / all / run / transaction`) in `src/lib/db/client.ts`.
-- **One file per area of data** in `src/lib/db/repo/` (transactions, splits, bills, goals...). Every function takes the
-  logged-in profile's id and puts it in the SQL, so there is no way to forget the privacy filter.
-- **Pure logic is separate from the database**, so it is easy to test: money math, split math, forecasts, CSV parsing.
-  About 420 automated tests run in a few seconds.
+## What the app does
+Budgie is a budgeting web app for a household. People bring in their transactions (from a spreadsheet, a bank CSV file
+or a statement PDF), the app sorts and totals them by category and month, and it can split a purchase between two
+profiles. Each person has their own profile and sees only their own data plus whatever someone shared with them.
 
-## Decisions, and why (these are good interview answers)
-| Decision | Why |
+## The pieces
+- **Next.js with React and TypeScript.** Pages are rendered on the server and read the database directly. Forms call
+  "server actions" (functions that run on the server), so there is no separate API to maintain.
+- **A database layer that works with SQLite or Turso.** Turso is a hosted SQLite. The app only uses a small interface
+  (`prepare`, `get`, `all`, `run`, `transaction`, in `src/lib/db/client.ts`), so the same code runs on a local file, in
+  memory (tests and the demo) or on Turso.
+- **One file per kind of data** in `src/lib/db/repo/` (transactions, splits, bills, goals and so on). Each function
+  takes the logged-in profile's id and uses it in the SQL.
+- **Plain logic kept apart from the database**: money math, split math, forecasts and CSV parsing are ordinary
+  functions that take values and return values, so they are easy to test. There are about 420 automated tests.
+
+## How one request flows
+1. The browser asks for a page. `src/proxy.ts` runs first: it checks the host name and adds security headers.
+2. The page calls `requireProfile()`. That looks up the session cookie in the database and either returns the
+   logged-in profile or sends the visitor to the login page.
+3. The page asks the repo functions for data, always passing that profile's id.
+4. The page is rendered and sent back. Forms post to server actions, which check the login again before changing anything.
+
+## Decisions, and the reason for each
+| Decision | Reason |
 |---|---|
-| **Money is stored as whole cents (integers)** | Floating-point can't represent 0.1 exactly: `1.005 * 100` is `100.49999`. Cents never drift. One shared `toCents()` is used everywhere. |
-| **Every imported row gets a "fingerprint"** | Importing the same file twice must add nothing. The fingerprint (date, amount, description, account, plus a counter for true duplicates) makes imports safe to repeat. |
-| **Privacy is enforced in the data layer, not the UI** | Hiding a button isn't security. Every query is scoped by `profile_id`, and tests try to read another profile's rows by guessing ids. |
-| **The AI only gets aggregates** | Totals per category are enough to answer "where did my money go?". Transactions, merchant names and account names never leave the computer unless the user turns merchants on. A "Preview what would be sent" button shows the exact text. |
-| **AI output is never trusted** | A name or category suggested by the AI is cleaned and checked against the user's own category list before it is used. Bank text is treated as data, not instructions (prompt-injection defence). |
-| **Heads-up alerts are plain math, not AI** | "Eating Out is on pace to pass its plan" is a simple projection from the user's own history. It is explainable, free, instant and private. See `src/lib/forecast.ts`. |
-| **Passwords: scrypt + a login limit stored in the database** | Slow salted hashing, and 5 tries per 15 minutes per profile. The counter lives in the database so it still works when a host runs several copies of the app. |
-| **A public demo mode** | `BUDGIE_DEMO=1` swaps in a throwaway in-memory database filled with made-up data and switches off uploads, paid AI and account changes, so the app can be shown publicly without any real data or API keys. |
+| **Money is stored as whole cents (integers).** | Decimal numbers in code are inexact: `1.005 * 100` gives `100.49999`. Whole cents never drift. One shared `toCents()` function does every conversion. |
+| **Every imported row gets a fingerprint.** | Importing the same file twice should add nothing. The fingerprint is built from date, amount, description and account, plus a counter so two identical purchases on one day are both kept. |
+| **The privacy rule lives in the data layer.** | Hiding a button is not security. Every query filters by `profile_id`, and tests try to read another profile's rows by guessing ids. |
+| **The AI only receives totals.** | Totals per category are enough to answer "where did my money go?". Transactions, merchant names and account names stay on the server unless the user turns merchant sharing on. The Ask page has a button that shows the exact message before anything is sent. |
+| **AI output is checked before use.** | A cleaned-up name or suggested category from the AI is length-limited and checked against the user's own category list. Text from a bank file is treated as data, not as instructions. |
+| **Heads-up alerts use plain math.** | "Eating Out is on pace to pass its plan" is a projection from the user's own history (`src/lib/forecast.ts`). It runs locally, costs nothing, and can be explained step by step. |
+| **Passwords use scrypt; the login limit is stored in the database.** | scrypt is slow on purpose and salted. The 5-tries-per-15-minutes counter is in the database so it still works when a host runs several copies of the app. |
+| **Demo mode.** | `BUDGIE_DEMO=1` swaps in an in-memory database of made-up data and turns off uploads, paid AI calls and account changes, so the app can be shown publicly without real data or keys. |
+| **Layout adapts to the screen.** | Above 900px the menu is a sidebar. At 900px and below it becomes a strip along the top. At 760px and below, wide tables become stacked cards. The rules are in `src/app/responsive.css`. |
 
 ## Where things are
 ```
-src/app/           pages and server actions (the "(app)" folder needs a login)
-src/proxy.ts       runs before every request: host check + security headers
-src/lib/db/        database layer; repo/ has one file per kind of data
-src/lib/import/    bank CSV and statement-PDF import
-src/lib/xlsx/      Google-Sheet (.xlsx) import
-src/lib/ai/        what the AI is allowed to see, and the prompts
-src/lib/forecast.ts   heads-up math (pure, tested)
-src/lib/demo*.ts      demo mode
-tests/             Vitest
+src/app/            pages and server actions ("(app)" needs a login)
+src/proxy.ts        host check and security headers for every request
+src/app/responsive.css   layout rules for tablets and phones
+src/lib/db/         database layer; repo/ has one file per kind of data
+src/lib/import/     bank CSV and statement-PDF import
+src/lib/xlsx/       spreadsheet import
+src/lib/ai/         what the AI may see, and the prompts
+src/lib/forecast.ts heads-up math
+src/lib/demo*.ts    demo mode
+tests/              Vitest tests
 ```
 
-## "What would you do next?" (honest answers)
-- Passkeys / two-factor login, and a per-IP login limit.
-- Installable phone app (PWA).
-- End-to-end browser tests in CI.
+## Not done yet
+- Passkey or two-factor login, and a login limit per IP address as well as per profile.
+- An installable phone app (PWA).
+- Browser-driven end-to-end tests in CI.

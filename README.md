@@ -5,32 +5,51 @@ people, and ask questions in plain English. Built with Next.js, TypeScript and S
 
 ![Overview](docs/img/overview.png)
 
-**What makes it different**
-- **Privacy first.** Every person has their own profile and only sees what is shared with them. The AI only receives totals, never transactions, and a button shows the exact message before it is sent.
-- **Heads-up alerts, no AI needed.** "Eating Out is on pace to finish $96 over plan" and "Shopping is far above a normal month", worked out from your own history.
-- **Imports that are safe to repeat.** Spreadsheet, bank CSV and statement PDFs; importing the same file twice adds nothing.
-- **Money is exact.** Whole cents everywhere, never decimals.
-- ~420 automated tests, strict security headers, and a documented threat model.
+**What it does**
+- Each person has a profile and sees only their own data and what others shared with them.
+- Imports a Google Sheet (.xlsx), bank CSV files and statement PDFs. Importing the same file twice adds nothing.
+- Splits purchases between profiles and keeps a running balance, with payments and disputes.
+- Tracks savings goals, net worth, bills and subscriptions.
+- Shows "heads-up" messages such as "Eating Out is on pace to finish $96 over plan", calculated on your own computer.
+- Answers questions in plain English using only totals (never transactions). A button shows the exact message first.
+- Works on laptops, iPads and phones.
 
-| | |
+| Laptop | iPad | Phone |
+|---|---|---|
+| ![Overview](docs/img/overview.png) | ![iPad](docs/img/ipad-overview.png) | ![Phone](docs/img/phone-overview.png) |
+
+| Ask: preview what the AI would see | Shared balances and splits |
 |---|---|
 | ![Ask](docs/img/ask.png) | ![Shared](docs/img/shared.png) |
-| *Ask: preview exactly what the AI would see* | *Shared balances and splits* |
 
 Read next: **[ARCHITECTURE.md](ARCHITECTURE.md)** (how it works and why, in plain words) and **[SECURITY.md](SECURITY.md)**.
 
 ## Try the demo (no account, no real data)
-Demo mode runs on a throwaway in-memory database full of made-up numbers, and switches off uploads, paid AI calls and
-account changes. It ignores any real database or API keys in the environment.
+Demo mode runs on a throwaway in-memory database full of made-up numbers. It ignores any real database or API keys,
+and turns off uploads, paid AI calls and account changes.
 
+**On your own computer**
 ```bash
 npm install
 BUDGIE_DEMO=1 npm run build
 BUDGIE_DEMO=1 npm start        # open http://127.0.0.1:3000 and press "Try the demo"
 ```
 
-To put it online (for example on Vercel), create a **separate project** and set only `BUDGIE_DEMO=1`. Do not add
-database or API-key settings to it. Data resets whenever the server restarts.
+**Online (Vercel, free plan)** — make a *separate* project from your real one:
+1. Push this repository to GitHub.
+2. On vercel.com choose **Add New › Project** and import the repository.
+3. Under **Environment Variables** add exactly one: `BUDGIE_DEMO` = `1`. Add nothing else (no database, no API keys).
+4. Press **Deploy**. Put the link it gives you at the top of this README.
+5. If you also host your real app, keep it in a different Vercel project with its own variables.
+
+The data resets whenever the server restarts, and nothing a visitor does is kept.
+
+**Retaking the screenshots** (after changing the design):
+```bash
+npm run build
+npm run screenshots            # writes docs/img/*.png from the demo
+git add docs/img && git commit -m "Update screenshots"
+```
 
 ---
 
