@@ -8,6 +8,8 @@ import { AppError } from '@/lib/errors';
 export const isDemo = (): boolean => process.env.BUDGIE_DEMO === '1';
 
 export const DEMO_PROFILE = 'Demo';
+/** Cookie that marks a visitor as using the demo profile (the public demo has no real sessions). */
+export const DEMO_COOKIE = 'budgie_demo';
 
 export function demoBlocked(what: string): void {
   if (isDemo()) throw new AppError(`${what} is turned off in the public demo.`);

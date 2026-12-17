@@ -15,7 +15,8 @@ a{color:var(--link)}
 .nav{flex:1 1 248px;background:var(--nav-bg);color:var(--nav-ink);border-right:var(--nav-border);padding:24px 16px;display:flex;flex-direction:column;gap:20px}
 .main{flex:999 1 560px;min-width:0;padding:32px 40px 96px}
 .wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-@media (max-width:720px){.main{padding:20px 16px 110px}.nav{padding:16px;gap:14px}.nav-note{display:none}}
+@media (max-width:900px){.main{padding:24px 24px 96px}.nav{padding:16px;gap:14px}.nav-note{display:none}}
+@media (max-width:720px){.main{padding:20px 16px 110px}}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px;color:var(--nav-ink);text-decoration:none}
 .brand-mark{width:34px;height:34px;flex:none;border-radius:var(--radius-sm);background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
 .brand-name{font-family:var(--font-display);font-weight:var(--display-weight);font-size:20px;letter-spacing:var(--display-tracking)}

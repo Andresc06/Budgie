@@ -1,0 +1,72 @@
+/*
+ * Layout for small and medium screens. Loaded last, so it can adjust the rules in mockup.css and app.css.
+ *   - 901px and up : side menu + content (laptops, iPad landscape)
+ *   - 900px and down: menu becomes a strip along the top (iPad portrait, phones), content gets the full width
+ *   - 760px and down: wide tables turn into stacked cards, so nothing needs sideways scrolling
+ */
+
+/* keep content out of the notch / home bar on phones */
+.main { padding-left: max(var(--main-pad-x, 24px), env(safe-area-inset-left)); padding-right: max(var(--main-pad-x, 24px), env(safe-area-inset-right)); }
+@media (max-width: 900px) {
+  .nav { padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .main { padding-bottom: max(96px, calc(48px + env(safe-area-inset-bottom))); }
+  /* the strip scrolls sideways: fade the right edge so it is clear there is more */
+  .nav .nav-list { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); scroll-snap-type: x proximity; }
+  .nav .nav-link { scroll-snap-align: start; }
+  .row > * { min-width: 0; }
+}
+
+/* images, long words and numbers never push the page wider than the screen */
+img, svg, video, canvas { max-width: 100%; }
+.card, .wrap > * { min-width: 0; }
+.wrap { overflow-wrap: anywhere; }
+.num, .big { overflow-wrap: normal; }
+
+@media (max-width: 760px) {
+  .head { gap: 12px; }
+  .head > .btn-primary { width: 100%; justify-content: center; }
+  .kpi .big { font-size: clamp(26px, 8vw, 34px); }
+  .card { padding: 16px; }
+  .scroll > div { min-width: 0 !important; }
+
+  /* Transactions: one card per row */
+  .txrow.th { display: block; padding: 6px 4px; }
+  .txrow.th > span { display: none; }
+  .txrow.th .cb::after { content: " Select all"; font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+  .txrow.th .cb { display: inline-flex; align-items: center; white-space: nowrap; width: auto; }
+  .txrow:not(.th) {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas: "cb desc amt" "cb cat amt" "cb date acct";
+    row-gap: 4px; padding: 12px 4px;
+  }
+  .txrow:not(.th) > :nth-child(1) { grid-area: cb; align-self: start; }
+  .txrow:not(.th) > :nth-child(2) { grid-area: date; }
+  .txrow:not(.th) > :nth-child(3) { grid-area: desc; }
+  .txrow:not(.th) > :nth-child(4) { grid-area: cat; }
+  .txrow:not(.th) > :nth-child(5) { grid-area: acct; text-align: right; }
+  .txrow:not(.th) > :nth-child(6) { grid-area: amt; align-self: start; }
+
+  /* Recent transactions on the overview */
+  .trow.th { display: none; }
+  .trow:not(.th) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "desc amt" "cat amt" "date acct"; row-gap: 3px; padding: 12px 0; }
+  .trow:not(.th) > :nth-child(1) { grid-area: date; }
+  .trow:not(.th) > :nth-child(2) { grid-area: desc; }
+  .trow:not(.th) > :nth-child(3) { grid-area: cat; }
+  .trow:not(.th) > :nth-child(4) { grid-area: acct; text-align: right; }
+  .trow:not(.th) > :nth-child(5) { grid-area: amt; align-self: start; }
+
+  /* forms and buttons fill the width and are easy to tap */
+  .field input, .field select, .field textarea { font-size: 16px; } /* 16px stops iPhones zooming in when a field is tapped */
+  .btn { min-height: 44px; }
+  .inline-form { flex-wrap: wrap; }
+}
+
+@media (max-width: 420px) {
+  .main { --main-pad-x: 12px; }
+  .report { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report b { font-size: 20px; }
+}
+
+/* safety net: a stray 1px never makes the whole page wobble sideways on a phone */
+html, body { overflow-x: clip; }
+.tx-open-btn { margin-left: 8px; }

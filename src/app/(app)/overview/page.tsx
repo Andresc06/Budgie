@@ -103,7 +103,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
 
       {insights.length > 0 && (
         <section className="card" aria-labelledby="heads-up" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 id="heads-up" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="info" size={18} /> Heads-up <span className="muted small" style={{ fontWeight: 400 }}>worked out on this computer from your own history</span></h2>
+          <h2 id="heads-up" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 8px' }}><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}><Icon name="info" size={18} /> Heads-up</span> <span className="muted small" style={{ fontWeight: 400 }}>worked out on this computer from your own history</span></h2>
           <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {insights.slice(0, 4).map((i) => (
               <li key={`${i.grp}|${i.sub}`}>

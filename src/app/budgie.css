@@ -33,7 +33,7 @@ body { font-size: 15px; letter-spacing: -.005em; }
 .nav-link[aria-current=page] { font-weight: 600; }
 .nav-note { background: transparent; padding: 10px 12px; font-size: 12.5px; }
 .who-btn { border-color: transparent; background: var(--fill); }
-@media (max-width: 720px) { .nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
+@media (max-width: 900px) { .nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); } }
 
 /* page title and cards */
 h1 { font-size: var(--h1-size); }

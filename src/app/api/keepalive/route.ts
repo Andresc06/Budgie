@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { getDb } from '@/lib/db/client';
+import { isDemo } from '@/lib/demo-mode';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,7 @@ function allowed(header: string | null, secret: string): boolean {
  * Vercel sends `Authorization: Bearer <CRON_SECRET>` when the CRON_SECRET setting exists.
  */
 export async function GET(req: Request) {
+  if (isDemo()) return Response.json({ ok: true, demo: true }); // the demo has no database to keep awake
   const secret = process.env.CRON_SECRET;
   if (!secret) return new Response('CRON_SECRET is not set.', { status: 503 });
   if (!allowed(req.headers.get('authorization'), secret)) return new Response('Not allowed.', { status: 401 });

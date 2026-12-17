@@ -15,7 +15,8 @@
     "cert": "bash scripts/make-cert.sh",
     "serve:lan": "node scripts/serve-https.mjs",
     "copy:to-turso": "tsx --env-file-if-exists=.env.local scripts/copy-to-turso.ts",
-    "backup:turso": "tsx --env-file-if-exists=.env.local scripts/backup-turso.ts"
+    "backup:turso": "tsx --env-file-if-exists=.env.local scripts/backup-turso.ts",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

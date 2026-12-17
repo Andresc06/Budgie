@@ -5,7 +5,7 @@ import { getDb } from '@/lib/db/client';
 import { getProfile, verifyLogin } from '@/lib/db/repo/profiles';
 import { LoginLimiter } from '@/lib/auth/ratelimit';
 import { NO_PASSWORD_LOGIN_MESSAGE, passwordsRequired } from '@/lib/auth/policy';
-import { endSession, startSession } from '@/lib/auth/guard';
+import { endSession, startDemoSession, startSession } from '@/lib/auth/guard';
 import { DEMO_PROFILE, isDemo } from '@/lib/demo-mode';
 import { ensureDemo } from '@/lib/demo';
 import { todayIso } from '@/lib/dates';
@@ -48,7 +48,7 @@ export async function startDemoAction(): Promise<void> {
   await ensureDemo(db, todayIso());
   const demo = (await (await import('@/lib/db/repo/profiles')).listProfiles(db)).find((p) => p.name === DEMO_PROFILE);
   if (!demo) redirect('/login');
-  await startSession(demo.id);
+  await startDemoSession();
   redirect('/overview');
 }
 
