@@ -1,5 +1,5 @@
 // Sets a new password for a profile. Run it on the computer that hosts the app (nobody else can do this from the website).
-//   npm run reset-password -- "Andres"
+//   npm run reset-password -- "Alex"
 import { createInterface } from 'node:readline';
 import { getDb } from '../src/lib/db/client';
 import { changePassword, listProfiles } from '../src/lib/db/repo/profiles';

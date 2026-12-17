@@ -1,5 +1,5 @@
 // Imports a Budget .xlsx into an existing profile without opening the website.
-//   npm run import:xlsx -- "/path/to/Budget 2026.xlsx" "Andres"
+//   npm run import:xlsx -- "/path/to/Budget 2026.xlsx" "Alex"
 import { getDb } from '../src/lib/db/client';
 import { listProfiles } from '../src/lib/db/repo/profiles';
 import { readWorkbook } from '../src/lib/xlsx/parse';

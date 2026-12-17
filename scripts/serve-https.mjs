@@ -1,4 +1,4 @@
-// Runs the app over HTTPS so other devices on your home Wi-Fi (your sister's) can use it.
+// Runs the app over HTTPS so other devices on your home Wi-Fi (a housemate's, say) can use it.
 //   npm run build && npm run cert && npm run serve:lan
 // Listens on all network interfaces (default port 3443). Stop it with Ctrl+C. Your Mac must stay awake.
 import { createServer } from 'node:https';
@@ -22,6 +22,8 @@ if (!existsSync(resolve(process.cwd(), '.next', 'BUILD_ID'))) {
 const port = Number(process.env.PORT ?? 3443);
 const host = process.env.HOST ?? '0.0.0.0';
 process.env.BUDGET_HTTPS = '1'; // the login cookie is then only ever sent over HTTPS
+// Anyone on the Wi-Fi can reach this server, so every profile needs a password here (a one-click profile would let them in).
+process.env.BUDGIE_REQUIRE_PASSWORD ??= '1';
 
 const app = next({ dev: false, hostname: host, port });
 await app.prepare();

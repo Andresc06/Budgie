@@ -4,3 +4,5 @@ next-env.d.ts
 data/
 .env.local
 *.tsbuildinfo
+.crossgrade/
+.DS_Store

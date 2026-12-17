@@ -12,7 +12,6 @@
     "typecheck": "tsc --noEmit",
     "import:xlsx": "tsx --env-file-if-exists=.env.local scripts/import-xlsx.ts",
     "reset-password": "tsx --env-file-if-exists=.env.local scripts/reset-password.ts",
-    "build:css": "node scripts/build-css.mjs",
     "cert": "bash scripts/make-cert.sh",
     "serve:lan": "node scripts/serve-https.mjs",
     "copy:to-turso": "tsx --env-file-if-exists=.env.local scripts/copy-to-turso.ts",

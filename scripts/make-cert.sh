@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Makes a private certificate authority (once) and a certificate for this computer, so your sister's phone or
+# Makes a private certificate authority (once) and a certificate for this computer, so another person's phone or
 # laptop can open the app over an encrypted connection on your home Wi-Fi.
 #
 #   npm run cert                       # uses this Mac's name and Wi-Fi address
 #   npm run cert -- budget.local 192.168.1.20   # or choose the names / addresses yourself
 #
-# Files go in web/data/certs (override with CERT_DIR). Nothing is installed on this Mac or opened to the network.
-# Your sister installs ONE file, rootCA.pem, on each of her devices (see README: "Open it to your sister").
+# Files go in data/certs (override with CERT_DIR). Nothing is installed on this Mac or opened to the network.
+# They install ONE file, rootCA.pem, on each of their devices (see README: "Open it to another person").
 set -euo pipefail
 
 DIR="${CERT_DIR:-$(cd "$(dirname "$0")/.." && pwd)/data/certs}"
@@ -63,4 +63,4 @@ rm -f "$DIR/server.csr"
 
 echo "Certificate made for: ${names[*]}"
 echo "  Server certificate: $DIR/server.pem (valid 397 days: run this again before it expires)"
-echo "  To install on your sister's devices: $DIR/rootCA.pem"
+echo "  To install on their devices: $DIR/rootCA.pem"
