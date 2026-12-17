@@ -71,7 +71,7 @@ export default async function ImportPage({ searchParams }: { searchParams: Promi
           <span style={{ flex: 1 }}>{plural(Number(sp.added), 'transaction')} added{Number(sp.skipped) > 0 ? `, ${plural(Number(sp.skipped), 'row')} you already had skipped` : ''}. <Link href="/transactions" style={{ fontWeight: 600 }}>See them →</Link></span>
         </div>
       )}
-      <section className="card">{mode === 'csv' ? <CsvForm accounts={csvAccounts} /> : <UploadForm hasKey={hasKey} />}</section>
+      <section className="card">{mode === 'csv' ? <CsvForm accounts={csvAccounts} aiAvailable={Boolean(process.env.GEMINI_API_KEY?.trim() || process.env.BUDGET_FAKE_GEMINI_FILE)} /> : <UploadForm hasKey={hasKey} />}</section>
 
       {waiting.map((s) => (
         <section key={s.id} className="card" aria-label={`Review ${s.fileName}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

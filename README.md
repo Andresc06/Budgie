@@ -196,3 +196,9 @@ Budgie is the hosted-ready copy of the budget app. The data layer moved from syn
 - **Locked out or no password yet?** Whoever runs Budgie sets one from the project folder: `npm run reset-password -- "Name"` (works against Turso when `.env.local` has the two Turso settings).
 - **Guessing limit:** 5 tries per profile in 15 minutes, kept in the database (table `login_attempts`) so it holds across all the server copies a host runs. Tries that are turned away don't extend the lock.
 - **Cookies** are marked secure automatically when the database is hosted.
+
+### Gemini for bank CSV files
+- On Import › Bank CSV file, **Clean up names and suggest categories with Gemini** is ticked by default when `GEMINI_API_KEY` is set. Gemini gets only the merchant text of each purchase or refund (no amounts, dates, card numbers or account names) plus your spending category names, and answers with a clean name and a category from your own list (or none). Card payments are never sent.
+- **Order of precedence for a category:** your rules, then what you chose for that merchant before, then Gemini's suggestion (marked “Suggested by Gemini”), otherwise “Pick a category”. Nothing is added until you review it.
+- Without a key, or if Gemini is down, the import still works and names are tidied with simple rules (`tidyMerchant`: removes `TST*`, `SQ *`, `AplPay`, `****`, `#store numbers`, and turns SHOUTING into Title Case).
+- On Gemini's free plan, Google may use what it receives to improve its products; untick the box to keep merchant text out of it.

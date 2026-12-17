@@ -7,7 +7,9 @@ import { listCategories, type CategoryMap } from '@/lib/db/repo/setup';
 import { listRules } from '@/lib/db/repo/rules';
 import { knownFingerprints, ledgerDateAmounts, saveStatement } from '@/lib/db/repo/statements';
 import { readCsv, type ChargeSign, type CsvMapping, type CsvRow } from './csv';
-import { cleanDescription, matchRule, normalizeText, validPair, type ProcessedRow } from './process';
+import { matchRule, normalizeText, validPair, type ProcessedRow } from './process';
+import { suggestForMerchants, tidyMerchant, type AiSuggestion } from './ai-clean';
+import type { GeminiClient } from '@/lib/ai/gemini';
 import { DEFAULT_FEE_TARGET, type Bank, type Extraction, type Kind, type Rule } from './types';
 import type { FileResult } from './pipeline';
 
@@ -44,6 +46,10 @@ export interface CsvOptions {
   chargeSign?: ChargeSign;
   /** A column mapping the user chose for this import (saved on the account when it works). */
   mapping?: CsvMapping | null;
+  /** When given, Gemini cleans the merchant names and suggests a category for rows your rules and history can't place. */
+  ai?: GeminiClient | null;
+  /** Set when the user asked for AI help but it could not be used (no key), so the review screen can say so. */
+  aiUnavailable?: string | null;
 }
 
 /**
@@ -78,7 +84,19 @@ export async function runCsvImport(db: Db, profileId: number, accountId: number,
     }
     if (parsed.cards.length > 1) warnings.push(`This file mixes cards ending ${parsed.cards.join(', ')}. Everything goes into ${account.name}.`);
 
-    const { rows, duplicates, payments } = buildRows(parsed.rows, { account, bank, categories, rules, past, known, fee, ledger: await ledgerDateAmounts(db, profileId, ...range(parsed.rows)) });
+    // Gemini sees only the merchant text of purchases and refunds (no amounts, dates or account names); card payments are skipped
+    let ai: Map<string, AiSuggestion> | null = null;
+    if (opts.ai) {
+      const asked = await suggestForMerchants(opts.ai, parsed.rows.filter((r) => classify(r.description, r.amountCents) !== 'payment').map((r) => r.description), categories);
+      ai = asked.suggestions;
+      if (asked.error) warnings.push(`${asked.error} Names were tidied the basic way and no categories were suggested for the rows Gemini missed.`);
+    } else if (opts.aiUnavailable) warnings.push(opts.aiUnavailable);
+
+    const { rows, duplicates, payments } = buildRows(parsed.rows, { account, bank, categories, rules, past, known, fee, ai, ledger: await ledgerDateAmounts(db, profileId, ...range(parsed.rows)) });
+    if (ai && ai.size > 0) {
+      const suggested = rows.filter((r) => r.note.includes(SUGGESTED)).length;
+      warnings.push(`Gemini cleaned the names${suggested ? ` and suggested a category for ${suggested} row${suggested === 1 ? '' : 's'}` : ''}. Check the ones marked “${SUGGESTED}” before you add them.`);
+    }
     const dates = parsed.rows.map((r) => r.date).sort();
     const extraction: Extraction = {
       bank: bank as Bank,
@@ -96,11 +114,14 @@ export async function runCsvImport(db: Db, profileId: number, accountId: number,
   return results;
 }
 
+/** Shown on a row whose category came from Gemini, not from your rules or history. */
+const SUGGESTED = 'Suggested by Gemini';
+
 const range = (rows: CsvRow[]): [string, string] => { const d = rows.map((r) => r.date).sort(); return [d[0], d[d.length - 1]]; };
 
 function buildRows(
   input: CsvRow[],
-  ctx: { account: Account; bank: string; categories: CategoryMap; rules: Rule[]; past: Map<string, { grp: Group; sub: string }>; known: Set<string>; fee: { grp: Group; sub: string } | null; ledger: Map<string, string> },
+  ctx: { account: Account; bank: string; categories: CategoryMap; rules: Rule[]; past: Map<string, { grp: Group; sub: string }>; known: Set<string>; fee: { grp: Group; sub: string } | null; ai: Map<string, AiSuggestion> | null; ledger: Map<string, string> },
 ): { rows: ProcessedRow[]; duplicates: number; payments: number } {
   const rows: ProcessedRow[] = [];
   let duplicates = 0, payments = 0;
@@ -113,12 +134,16 @@ function buildRows(
     let sub = '';
 
     const text = t.description;
-    const rule = matchRule(ctx.rules, text);
-    const before = ctx.past.get(normalizeText(text));
+    const suggestion = ctx.ai?.get(normalizeText(text));
+    const display = suggestion?.name || tidyMerchant(text);
+    // your own rules and earlier choices come first, matched on the raw bank text and on the cleaned name
+    const rule = matchRule(ctx.rules, text) ?? matchRule(ctx.rules, display);
+    const before = ctx.past.get(normalizeText(text)) ?? ctx.past.get(normalizeText(display));
     if (kind === 'payment') notes.push('A card payment, left out unless you tick it');
     else if ((kind === 'fee' || kind === 'interest') && ctx.fee) { grp = ctx.fee.grp; sub = ctx.fee.sub; }
     else if (rule) { grp = rule.grp; sub = rule.sub; }
     else if (before) { grp = before.grp; sub = before.sub; }
+    else if (suggestion?.category) { grp = suggestion.category.grp; sub = suggestion.category.sub; notes.push(SUGGESTED); }
     else notes.push('Pick a category');
     if (kind === 'refund') notes.push('Money back: it will reduce its category');
 
@@ -136,7 +161,7 @@ function buildRows(
 
     rows.push({
       date: t.date, grp, sub, amountCents: t.amountCents,
-      description: cleanDescription(t.description, t.description),
+      description: display,
       rawDescription: t.description,
       note: notes.join(' · '),
       fingerprint, kind,

@@ -9,6 +9,7 @@ import { isGroup } from '@/lib/constants';
 import { MAX_FILES_PER_RUN } from '@/lib/constants';
 import { runImport, type FileResult } from '@/lib/import/pipeline';
 import { getClaudeClient } from '@/lib/import/client';
+import { getGeminiClient } from '@/lib/ai/gemini';
 import { runCsvImport } from '@/lib/import/csv-pipeline';
 import type { ChargeSign, CsvMapping } from '@/lib/import/csv';
 import { addStatementToLedger, discardStatement, type RowEdit } from '@/lib/db/repo/statements';
@@ -40,7 +41,7 @@ export async function importStatementsAction(_prev: ImportRunState, fd: FormData
   }
 }
 
-/** Reads bank CSV files for one account into the review step. Free and instant: no AI is involved. */
+/** Reads bank CSV files for one account into the review step. Reading is free; Gemini (free tier) can tidy names and suggest categories when asked. */
 export async function importCsvAction(_prev: ImportRunState, fd: FormData): Promise<ImportRunState> {
   const me = await requireProfile();
   const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
@@ -56,7 +57,14 @@ export async function importCsvAction(_prev: ImportRunState, fd: FormData): Prom
     : null;
   try {
     const input = await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })));
-    const results = await runCsvImport(getDb(), me.id, accountId, input, { chargeSign, mapping });
+    let ai = null;
+    let aiUnavailable: string | null = null;
+    if (fd.get('useAi') === 'on') {
+      const g = getGeminiClient();
+      if ('client' in g) ai = g.client;
+      else aiUnavailable = 'Gemini isn’t set up yet (it needs GEMINI_API_KEY), so names were tidied the basic way and no categories were suggested.';
+    }
+    const results = await runCsvImport(getDb(), me.id, accountId, input, { chargeSign, mapping, ai, aiUnavailable });
     refresh();
     return { results };
   } catch (e) {
