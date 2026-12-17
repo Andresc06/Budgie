@@ -29,7 +29,7 @@ describe('passwords', () => {
 describe('sessions', () => {
   const setup = async () => {
     const db = openDb(':memory:');
-    const p = await createProfile(db, { name: 'Andres', password: 'password123' });
+    const p = await createProfile(db, { name: 'Alex', password: 'password123' });
     return { db, p };
   };
 

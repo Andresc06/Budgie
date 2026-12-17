@@ -49,7 +49,7 @@ const noSleep = async () => {};
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   for (const [g, s] of [['Expenses', 'Groceries'], ['Expenses', 'Eating Out'], ['Expenses', 'Amazon'], ['Expenses', 'Gas'], ['Expenses', 'Others'], ['Bills', 'Spotify']] as const) await addCategory(db, a.id, g, s);
   const chase = await createAccount(db, a.id, { name: 'Chase Credito', type: 'credit', bank: 'Chase', importPdfs: true });
   return { db, a, chase };

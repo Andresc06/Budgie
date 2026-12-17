@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isDemo } from '@/lib/demo-mode';
 import { createAnthropicClient, type ClaudeClient, type ClaudeMessage } from './claude';
 
 /**
@@ -7,6 +8,7 @@ import { createAnthropicClient, type ClaudeClient, type ClaudeMessage } from './
  * spends nothing, which is how the website is tested without credit.
  */
 export function getClaudeClient(): { client: ClaudeClient } | { error: string } {
+  if (isDemo()) return { error: 'Statement reading is turned off in the public demo.' };
   const fake = process.env.BUDGET_FAKE_CLAUDE_FILE;
   if (fake) {
     const text = readFileSync(fake, 'utf8');

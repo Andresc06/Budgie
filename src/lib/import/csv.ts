@@ -1,5 +1,6 @@
 // Reads bank CSV downloads. Pure functions only (no database, no Node APIs), so the browser can use them too.
 import { isIsoDate } from '@/lib/dates';
+import { toCents } from '@/lib/money';
 
 /** Column names (as written in the file's header row) that hold each piece of a transaction. */
 export interface CsvMapping {
@@ -172,6 +173,6 @@ export function readCsv(text: string, opts: { mapping?: CsvMapping | null; charg
     if (sign === 'negative') flip = true;
     else if (sign === 'auto') flip = raw.filter((x) => x.value < 0).length > raw.filter((x) => x.value > 0).length;
   }
-  const rows: CsvRow[] = raw.map((x) => ({ date: x.date, description: x.description, amountCents: Math.round((flip ? -x.value : x.value) * 100), line: x.line }));
+  const rows: CsvRow[] = raw.map((x) => ({ date: x.date, description: x.description, amountCents: toCents(flip ? -x.value : x.value) ?? 0, line: x.line }));
   return { header, mapping, rows, problems, cards: [...cards] };
 }

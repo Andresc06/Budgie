@@ -24,3 +24,5 @@ export const isGroup = (v: unknown): v is Group => typeof v === 'string' && (GRO
 
 /** Statement PDFs read per upload. */
 export const MAX_FILES_PER_RUN = 4;
+/** Largest single upload we will read (statement PDF, bank CSV or spreadsheet), so one request can't exhaust memory. */
+export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;

@@ -118,6 +118,7 @@ export async function markSeen(db: Db, me: number, splitId: number): Promise<voi
 }
 
 export async function disputeSplit(db: Db, me: number, splitId: number, note: string): Promise<void> {
+  if (await db.prepare('SELECT 1 FROM settlements WHERE split_id = ?').get(splitId)) throw new AppError('This share is already paid, so it can’t be disputed.');
   if ((await db.prepare("UPDATE splits SET status = 'disputed', note = ? WHERE id = ? AND other_id = ?").run(note.trim().slice(0, 300), splitId, me)).changes === 0) throw notFound();
 }
 

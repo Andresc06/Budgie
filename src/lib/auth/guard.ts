@@ -29,7 +29,7 @@ export async function startSession(profileId: number): Promise<void> {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.BUDGET_HTTPS === '1' || !getDb().isLocalFile,
+    secure: process.env.BUDGET_HTTPS === '1' || !getDb().isLocalFile || (process.env.BUDGIE_DEMO === '1' && process.env.NODE_ENV === 'production' && process.env.BUDGET_HTTPS !== '0'),
     path: '/',
     expires: new Date(expiresAt),
   });

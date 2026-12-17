@@ -7,7 +7,7 @@ import { createTransaction, listTransactions, getTransaction, updateTransaction,
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   const b = await createProfile(db, { name: 'Sister', password: 'password123' });
   for (const p of [a, b]) {
     await addCategory(db, p.id, 'Expenses', 'Groceries');

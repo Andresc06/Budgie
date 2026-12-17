@@ -13,7 +13,9 @@ export function toCents(input: unknown): number | null {
     return null;
   }
   if (!Number.isFinite(n)) return null;
-  return Math.round(n * 100);
+  // Round half away from zero, correcting binary float error (1.005 * 100 = 100.49999999999999).
+  const scaled = Number((Math.abs(n) * 100).toPrecision(15));
+  return (n < 0 ? -1 : 1) * Math.round(scaled) || 0;
 }
 
 /** "$1,234.56", or "−$12.50" for negatives (a real minus sign, easier to read than a hyphen). */

@@ -1,5 +1,6 @@
 import type { Db } from '@/lib/db/client';
 import { AppError } from '@/lib/errors';
+import { toCents as sharedToCents } from '@/lib/money';
 import { isGroup, type Group } from '@/lib/constants';
 import { createTransaction } from '@/lib/db/repo/transactions';
 import { createSplit } from '@/lib/db/repo/splits';
@@ -49,7 +50,7 @@ export interface StatementWithRows extends Statement {
   rows: StatementRow[];
 }
 
-const toCents = (n: number | null | undefined): number | null => (typeof n === 'number' && Number.isFinite(n) ? Math.round(n * 100) : null);
+const toCents = (n: number | null | undefined): number | null => (typeof n === 'number' ? sharedToCents(n) : null);
 
 const toStatement = (r: Record<string, any>): Statement => ({
   id: r.id, fileName: r.file_name, bank: r.bank, accountId: r.account_id ?? null, accountName: r.account_name ?? null,

@@ -15,7 +15,7 @@ describe('dismissing alerts', () => {
 
   it('a dismissed alert stays dismissed, but the same bill rising again is a new alert', async () => {
     const db = openDb(':memory:');
-    const a = await createProfile(db, { name: 'Andres', password: '' });
+    const a = await createProfile(db, { name: 'Alex', password: '' });
     await dismissAlerts(db, a.id, [rise(1299)[0].key]);
     const hidden = await dismissedAlertKeys(db, a.id);
     expect(rise(1299).filter((x) => !hidden.has(x.key))).toHaveLength(0);
@@ -24,7 +24,7 @@ describe('dismissing alerts', () => {
 
   it('dismisses several at once, ignores duplicates and silly keys, and can bring them all back', async () => {
     const db = openDb(':memory:');
-    const a = await createProfile(db, { name: 'Andres', password: '' });
+    const a = await createProfile(db, { name: 'Alex', password: '' });
     await dismissAlerts(db, a.id, ['a:1', 'b:2', 'a:1', '', 'x'.repeat(300)]);
     expect([...await dismissedAlertKeys(db, a.id)].sort()).toEqual(['a:1', 'b:2']);
     expect(await restoreAlerts(db, a.id)).toBe(2);
@@ -33,7 +33,7 @@ describe('dismissing alerts', () => {
 
   it('is per profile', async () => {
     const db = openDb(':memory:');
-    const a = await createProfile(db, { name: 'Andres', password: '' });
+    const a = await createProfile(db, { name: 'Alex', password: '' });
     const b = await createProfile(db, { name: 'Sister', password: '' });
     await dismissAlerts(db, a.id, ['a:1']);
     expect((await dismissedAlertKeys(db, b.id)).size).toBe(0);

@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getDb } from '@/lib/db/client';
+import { isDemo } from '@/lib/demo-mode';
 import { requireProfile } from '@/lib/auth/guard';
 import { PASSWORD_REQUIRED_MESSAGE, passwordsRequired } from '@/lib/auth/policy';
 import { AppError, createProfile } from '@/lib/db/repo/profiles';
@@ -10,7 +11,7 @@ import { copySetup, seedDefaultCategories } from '@/lib/db/repo/setup';
 import { createAccount } from '@/lib/db/repo/accounts';
 import { readWorkbook, type ParsedBudget } from '@/lib/xlsx/parse';
 import { importBudget } from '@/lib/xlsx/import';
-import { MODES, PALETTES, type Mode, type PaletteId } from '@/lib/constants';
+import { MAX_UPLOAD_BYTES, MODES, PALETTES, type Mode, type PaletteId } from '@/lib/constants';
 import type { ActionState } from '@/lib/action-state';
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? '');
@@ -19,6 +20,7 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? '');
 export async function createProfileAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireProfile();
   const db = getDb();
+  if (isDemo()) return { error: 'Creating profiles is turned off in the public demo.' };
   const name = str(fd, 'name').trim();
 
   try {
@@ -33,6 +35,7 @@ export async function createProfileAction(_prev: ActionState, fd: FormData): Pro
     if (start === 'xlsx') {
       const file = fd.get('file');
       if (!(file instanceof File) || file.size === 0) throw new AppError('Choose their .xlsx file, or pick another way to start.');
+      if (file.size > MAX_UPLOAD_BYTES) throw new AppError('That file is too big (the limit is 15 MB).');
       if (!/\.xlsx$/i.test(file.name)) throw new AppError('That is not an .xlsx file. In Google Sheets use File › Download › Microsoft Excel (.xlsx).');
       try { parsed = await readWorkbook(await file.arrayBuffer()); } catch { throw new AppError('That file could not be read. Make sure it is their Budget spreadsheet, downloaded as .xlsx.'); }
     }

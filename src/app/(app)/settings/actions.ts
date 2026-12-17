@@ -9,7 +9,8 @@ import { deleteProfileSessions } from '@/lib/auth/session';
 import { backupDb, saveBeforeDelete } from '@/lib/db/backup';
 import { todayIso } from '@/lib/dates';
 import { passwordsRequired } from '@/lib/auth/policy';
-import { AppError, addPassword, deleteProfileChecked, changePassword, removePassword, setAppearance, verifyLogin } from '@/lib/db/repo/profiles';
+import { demoBlocked } from '@/lib/demo-mode';
+import { AppError, addPassword, deleteProfileChecked, changePassword, removePassword, setAppearance, verifyLoginThrottled } from '@/lib/db/repo/profiles';
 import { addCategory, deleteCategory, renameCategory } from '@/lib/db/repo/setup';
 import { archiveAccount, createAccount, updateAccount } from '@/lib/db/repo/accounts';
 import { plannedFor, setBudget } from '@/lib/db/repo/budgets';
@@ -133,8 +134,9 @@ export async function saveAppearanceAction(fd: FormData): Promise<void> {
 export async function changePasswordAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireProfile();
   return await guarded(async () => {
+    demoBlocked('Changing passwords');
     const db = getDb();
-    if (!(await verifyLogin(db, me.id, str(fd, 'current')))) throw new AppError('Your current password is not right.');
+    if (!(await verifyLoginThrottled(db, me.id, str(fd, 'current')))) throw new AppError('Your current password is not right.');
     const next = str(fd, 'next');
     if (next !== str(fd, 'again')) throw new AppError('The two new passwords are not the same.');
     const problem = validatePassword(next);
@@ -150,6 +152,7 @@ export async function changePasswordAction(_p: ActionState, fd: FormData): Promi
 export async function backupAction(_p: ActionState): Promise<ActionState> {
   await requireProfile();
   return await guarded(async () => {
+    demoBlocked('Backups');
     const db = getDb();
     if (!db.isLocalFile) throw new AppError('Backups of the hosted database are kept by whoever runs Budgie. You can download your own data from this page.');
     const file = await backupDb(db);
@@ -178,6 +181,7 @@ export async function deleteRuleAction(fd: FormData): Promise<void> {
 export async function removePasswordAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireProfile();
   return await guarded(async () => {
+    demoBlocked('Removing a password');
     if (passwordsRequired(getDb())) throw new AppError('Passwords are required on the hosted site, so this one can’t be removed. You can change it instead.');
     await removePassword(getDb(), me.id, str(fd, 'current'));
     refresh();
@@ -188,6 +192,7 @@ export async function removePasswordAction(_p: ActionState, fd: FormData): Promi
 export async function addPasswordAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireProfile();
   return await guarded(async () => {
+    demoBlocked('Adding a password');
     if (str(fd, 'next') !== str(fd, 'again')) throw new AppError('The two passwords are not the same.');
     await addPassword(getDb(), me.id, str(fd, 'next'));
     refresh();
@@ -199,6 +204,7 @@ export async function addPasswordAction(_p: ActionState, fd: FormData): Promise<
 export async function deleteProfileAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireProfile();
   return await guarded(async () => {
+    demoBlocked('Deleting profiles');
     const db = getDb();
     let saved = '';
     const targetId = Number(fd.get('id'));

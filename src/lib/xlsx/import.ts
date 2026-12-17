@@ -25,6 +25,8 @@ const FLAG_TEXT: Partial<Record<TxIssue, string>> = {
   'missing-date': 'The date was missing in the spreadsheet',
   'off-tab': 'The date is in a different month than its spreadsheet tab',
   'missing-sub': 'Needs a subcategory',
+  'uncategorized': 'Needs a category',
+  'unknown-sub': 'The subcategory is not in your categories',
 };
 
 /**

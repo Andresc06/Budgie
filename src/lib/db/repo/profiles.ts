@@ -1,6 +1,7 @@
 import type { Db } from '@/lib/db/client';
 import { hashPassword, validatePassword, verifyPassword } from '@/lib/auth/password';
 import { AppError } from '@/lib/errors';
+import { LoginLimiter } from '@/lib/auth/ratelimit';
 import { AVATAR_COLORS, MODES, PALETTES, type Mode, type PaletteId } from '@/lib/constants';
 
 export { AppError };
@@ -69,6 +70,22 @@ export async function verifyLogin(db: Db, id: number, password: string): Promise
   return row ? await verifyPassword(password, row.password_hash) : false;
 }
 
+/**
+ * Same check, but counts against the same 5-tries-in-15-minutes limit as the login screen. Use it wherever a password is
+ * asked for again (changing it, removing it, deleting a profile), so those forms can't be used to guess without limit.
+ */
+export async function verifyLoginThrottled(db: Db, id: number, password: string): Promise<boolean> {
+  const limiter = new LoginLimiter(db);
+  const turn = await limiter.attempt(String(id));
+  if (!turn.allowed) {
+    const minutes = Math.ceil(turn.retryAfterSeconds / 60);
+    throw new AppError(`Too many tries. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`);
+  }
+  const ok = await verifyLogin(db, id, password);
+  if (ok) await limiter.succeed(String(id));
+  return ok;
+}
+
 export async function changePassword(db: Db, id: number, newPassword: string): Promise<void> {
   const problem = validatePassword(newPassword);
   if (problem) throw new AppError(problem);
@@ -98,7 +115,7 @@ export async function setSavingsTarget(db: Db, id: number, pct: number): Promise
 
 /** Takes the password away so the profile opens with one click. Needs the current password. */
 export async function removePassword(db: Db, id: number, currentPassword: string): Promise<void> {
-  if (!(await verifyLogin(db, id, currentPassword))) throw new AppError('Your current password is not right.');
+  if (!(await verifyLoginThrottled(db, id, currentPassword))) throw new AppError('Your current password is not right.');
   await db.prepare("UPDATE profiles SET password_hash = '' WHERE id = ?").run(id);
 }
 
@@ -134,7 +151,7 @@ export async function deleteProfile(db: Db, actingId: number, targetId: number, 
 /** Same, but also asks for the profile's password if it has one, and runs `beforeDelete` (a backup) once every check has passed. */
 export async function deleteProfileChecked(db: Db, actingId: number, targetId: number, confirmName: string, password = '', beforeDelete?: () => Promise<void>): Promise<void> {
   const target = await getProfile(db, targetId);
-  if (target?.hasPassword && !(await verifyLogin(db, targetId, password))) throw new AppError(`That is not ${target.name}’s password.`);
+  if (target?.hasPassword && !(await verifyLoginThrottled(db, targetId, password))) throw new AppError(`That is not ${target.name}’s password.`);
   // run all the checks first (without deleting) by trying inside a transaction that is rolled back
   try {
     await db.transaction(async (db) => { await deleteProfile(db, actingId, targetId, confirmName); throw new RollbackSignal(); });

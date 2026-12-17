@@ -9,7 +9,7 @@ import { makeWorkbook } from './fixtures/workbook';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   const b = await createProfile(db, { name: 'Sister', password: 'password123' });
   return { db, a, b, parsed: parseWorkbook(makeWorkbook()) };
 };
@@ -64,7 +64,7 @@ describe('importing a Budget workbook', () => {
     const r = await importBudget(db, a.id, parsed);
     expect(r.uncategorized).toBe(2);
     const flags = await db.prepare('SELECT description, flag FROM transactions WHERE profile_id = ? AND flag IS NOT NULL').all(a.id) as { description: string; flag: string }[];
-    expect(flags.map((f) => f.description).sort()).toEqual(['', 'TXU', 'cava'].sort());
+    expect(flags.map((f) => f.description).sort()).toEqual(['', 'Refund', 'TXU', 'WGU', 'cava'].sort()); // uncategorized and unknown-subcategory rows are flagged too (README)
   });
   it('adds nothing when the same file is imported again', async () => {
     const { db, a, parsed } = await setup();

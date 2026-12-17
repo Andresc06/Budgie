@@ -8,7 +8,7 @@ import { createSplit, updateSplit, removeSplit, markSeen, disputeSplit, resolveS
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   const s = await createProfile(db, { name: 'Sister', password: 'password123' });
   const c = await createProfile(db, { name: 'Third', password: 'password123' });
   await addCategory(db, a.id, 'Expenses', 'Clothes'); await addCategory(db, a.id, 'Expenses', 'Groceries');
@@ -193,7 +193,7 @@ describe('the balance in both directions, with payments', () => {
     await createSplit(db, a.id, ck.id, { otherId: s.id, method: 'amount', value: '25' });
     await recordSettlement(db, a.id, { otherId: s.id, direction: 'receive', amountCents: 2500, how: 'Zelle', date: '2026-10-25' });
     expect((await getBalance(db, a.id, s.id)).balanceCents).toBe(0);
-    expect((await listSettlements(db, a.id, s.id))[0]).toMatchObject({ fromName: 'Sister', toName: 'Andres', amountCents: 2500, how: 'Zelle' });
+    expect((await listSettlements(db, a.id, s.id))[0]).toMatchObject({ fromName: 'Sister', toName: 'Alex', amountCents: 2500, how: 'Zelle' });
   });
   it('refuses a zero or negative payment, paying yourself, or a made-up person', async () => {
     const { db, a, s } = await setup();

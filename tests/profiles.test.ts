@@ -8,20 +8,20 @@ const make = async (db: ReturnType<typeof openDb>, name: string) => await create
 describe('profiles', () => {
   it('creates a profile with a derived initial and default appearance', async () => {
     const db = openDb(':memory:');
-    const p = await make(db, 'andres');
+    const p = await make(db, 'alex');
     expect(p.initial).toBe('A');
     expect(p.palette).toBe('budgie');
     expect(p.mode).toBe('auto');
   });
   it('never exposes the password hash', async () => {
     const db = openDb(':memory:');
-    await make(db, 'Andres');
+    await make(db, 'Alex');
     expect(JSON.stringify(await listProfiles(db))).not.toMatch(/scrypt|password_hash|passwordHash/);
   });
   it('rejects a duplicate name regardless of case', async () => {
     const db = openDb(':memory:');
-    await make(db, 'Andres');
-    await expect(make(db, 'andres')).rejects.toThrow(AppError);
+    await make(db, 'Alex');
+    await expect(make(db, 'alex')).rejects.toThrow(AppError);
   });
   it('rejects an empty name and a short password with a clear message', async () => {
     const db = openDb(':memory:');
@@ -30,7 +30,7 @@ describe('profiles', () => {
   });
   it('logs in only with the right password, and can change it', async () => {
     const db = openDb(':memory:');
-    const p = await make(db, 'Andres');
+    const p = await make(db, 'Alex');
     expect(await verifyLogin(db, p.id, 'password123')).toBe(true);
     expect(await verifyLogin(db, p.id, 'nope nope nope')).toBe(false);
     await changePassword(db, p.id, 'a brand new one');
@@ -39,7 +39,7 @@ describe('profiles', () => {
   });
   it('saves palette and mode, and refuses unknown values', async () => {
     const db = openDb(':memory:');
-    const p = await make(db, 'Andres');
+    const p = await make(db, 'Alex');
     await setAppearance(db, p.id, { palette: 'berry', mode: 'dark' });
     expect((await listProfiles(db))[0]).toMatchObject({ palette: 'berry', mode: 'dark' });
     await expect(setAppearance(db, p.id, { palette: 'neon', mode: 'dark' })).rejects.toThrow(AppError);
@@ -49,7 +49,7 @@ describe('profiles', () => {
 describe('categories are private to each profile', () => {
   it('keeps each profile’s own list', async () => {
     const db = openDb(':memory:');
-    const a = await make(db, 'Andres');
+    const a = await make(db, 'Alex');
     const b = await make(db, 'Sister');
     await addCategory(db, a.id, 'Expenses', 'Groceries');
     await addCategory(db, b.id, 'Expenses', 'Shoes');
@@ -58,32 +58,32 @@ describe('categories are private to each profile', () => {
   });
   it('lists all six groups even when empty, in the fixed order', async () => {
     const db = openDb(':memory:');
-    const a = await make(db, 'Andres');
+    const a = await make(db, 'Alex');
     expect(Object.keys(await listCategories(db, a.id))).toEqual(['Income', 'Expenses', 'Bills', 'Savings', 'Investments', 'Debts']);
   });
   it('keeps a trailing space in a name exactly as typed (the sheet has "Ahorros ")', async () => {
     const db = openDb(':memory:');
-    const a = await make(db, 'Andres');
+    const a = await make(db, 'Alex');
     await addCategory(db, a.id, 'Savings', 'Ahorros ');
     expect((await listCategories(db, a.id)).Savings).toEqual(['Ahorros ']);
   });
   it('ignores adding the same subcategory twice', async () => {
     const db = openDb(':memory:');
-    const a = await make(db, 'Andres');
+    const a = await make(db, 'Alex');
     await addCategory(db, a.id, 'Expenses', 'Gas');
     await addCategory(db, a.id, 'Expenses', 'Gas');
     expect((await listCategories(db, a.id)).Expenses).toEqual(['Gas']);
   });
   it('can start a new profile from sensible defaults', async () => {
     const db = openDb(':memory:');
-    const a = await make(db, 'Andres');
+    const a = await make(db, 'Alex');
     await seedDefaultCategories(db, a.id);
     expect((await listCategories(db, a.id)).Expenses).toContain('Groceries');
     expect((await listCategories(db, a.id)).Bills).toContain('Rent');
   });
   it('can copy the setup of another profile without touching the original', async () => {
     const db = openDb(':memory:');
-    const a = await make(db, 'Andres');
+    const a = await make(db, 'Alex');
     const b = await make(db, 'Sister');
     await addCategory(db, a.id, 'Expenses', 'Gas');
     await db.prepare("INSERT INTO bills (profile_id, name, due_day, amount_cents) VALUES (?, 'Rent', 30, 115400)").run(a.id);
@@ -98,7 +98,7 @@ describe('categories are private to each profile', () => {
 describe('savings target', () => {
   it('defaults to 15% and can be changed to a whole percent from 1 to 90', async () => {
     const db = openDb(':memory:');
-    const p = await make(db, 'Andres');
+    const p = await make(db, 'Alex');
     expect(p.savingsTargetPct).toBe(15);
     await setSavingsTarget(db, p.id, 20);
     expect((await listProfiles(db))[0].savingsTargetPct).toBe(20);
@@ -122,7 +122,7 @@ describe('profiles without a password', () => {
   });
   it('removing a password needs the current one, then the profile has none', async () => {
     const db = openDb(':memory:');
-    const p = await make(db, 'Andres');
+    const p = await make(db, 'Alex');
     await expect(removePassword(db, p.id, 'wrong password')).rejects.toThrow(/not right/);
     await removePassword(db, p.id, 'password123');
     expect((await listProfiles(db))[0].hasPassword).toBe(false);

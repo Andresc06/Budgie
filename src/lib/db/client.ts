@@ -1,6 +1,6 @@
 import { createClient, type Client, type InStatement, type ResultSet, type Transaction } from '@libsql/client';
 import { cache } from 'react';
-import { mkdirSync } from 'node:fs';
+import { chmodSync, closeSync, mkdirSync, openSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { migrate } from './migrations';
 
@@ -149,10 +149,14 @@ export function openDb(target: string, authToken?: string): Db {
   let url = target;
   if (!remote && !memory) {
     const path = target.startsWith('file:') ? target.slice(5) : target;
-    mkdirSync(dirname(path), { recursive: true });
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
     url = `file:${path}`;
   }
   const client = createClient({ url, authToken });
+  if (!remote && !memory) {
+    // The database holds personal finances: make sure only this user can read it (the file is created on first use).
+    try { const f = url.slice(5); closeSync(openSync(f, 'a', 0o600)); chmodSync(f, 0o600); } catch { /* best effort */ }
+  }
   const local = !remote;
   const ready = (async () => {
     if (!remote) await client.execute('PRAGMA busy_timeout = 5000');
@@ -210,8 +214,9 @@ const g = globalThis as unknown as { __budgieDb?: Db };
 
 function rootDb(): Db {
   if (!g.__budgieDb) {
-    const remote = process.env.TURSO_DATABASE_URL;
-    g.__budgieDb = remote
+    // The public demo never touches a real database, whatever else is configured.
+    const remote = process.env.BUDGIE_DEMO === '1' ? undefined : process.env.TURSO_DATABASE_URL;
+    g.__budgieDb = process.env.BUDGIE_DEMO === '1' ? openDb(':memory:') : remote
       ? openDb(remote, process.env.TURSO_AUTH_TOKEN)
       : openDb(process.env.BUDGET_DB ?? resolve(process.cwd(), 'data', 'budget.db'));
   }

@@ -9,7 +9,7 @@ import type { Group } from '@/lib/constants';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   const b = await createProfile(db, { name: 'Sister', password: 'password123' });
   for (const p of [a, b]) for (const [g, s] of [['Income', 'Paycheck'], ['Expenses', 'Food'], ['Bills', 'Rent'], ['Savings', 'Emergency']] as const) await addCategory(db, p.id, g, s);
   const add = async (pid: number, date: string, grp: Group | null, sub: string, cents: number) => await createTransaction(db, pid, { date, grp, sub, amountCents: cents, description: `${sub} ${date}` });

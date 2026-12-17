@@ -6,7 +6,8 @@ import { getDb } from '@/lib/db/client';
 import { requireProfile } from '@/lib/auth/guard';
 import { AppError } from '@/lib/errors';
 import { isGroup } from '@/lib/constants';
-import { MAX_FILES_PER_RUN } from '@/lib/constants';
+import { isDemo } from '@/lib/demo-mode';
+import { MAX_FILES_PER_RUN, MAX_UPLOAD_BYTES } from '@/lib/constants';
 import { runImport, type FileResult } from '@/lib/import/pipeline';
 import { getClaudeClient } from '@/lib/import/client';
 import { getGeminiClient } from '@/lib/ai/gemini';
@@ -25,9 +26,11 @@ const refresh = () => revalidatePath('/', 'layout');
 /** Sends the chosen PDFs to Claude and saves what it reads for you to review. This is the step that costs money. */
 export async function importStatementsAction(_prev: ImportRunState, fd: FormData): Promise<ImportRunState> {
   const me = await requireProfile();
+  if (isDemo()) return { error: 'Uploading statements is turned off in the public demo.' };
   const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length === 0) return { error: 'Choose at least one statement PDF.' };
   if (files.length > MAX_FILES_PER_RUN) return { error: `Choose up to ${MAX_FILES_PER_RUN} PDFs at a time.` };
+  if (files.some((f) => f.size > MAX_UPLOAD_BYTES)) return { error: 'One of those files is too big (the limit is 15 MB each).' };
   const c = getClaudeClient();
   if ('error' in c) return { error: c.error };
   try {
@@ -44,9 +47,11 @@ export async function importStatementsAction(_prev: ImportRunState, fd: FormData
 /** Reads bank CSV files for one account into the review step. Reading is free; Gemini (free tier) can tidy names and suggest categories when asked. */
 export async function importCsvAction(_prev: ImportRunState, fd: FormData): Promise<ImportRunState> {
   const me = await requireProfile();
+  if (isDemo()) return { error: 'Uploading files is turned off in the public demo.' };
   const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length === 0) return { error: 'Choose at least one CSV file.' };
   if (files.length > MAX_FILES_PER_RUN) return { error: `Choose up to ${MAX_FILES_PER_RUN} files at a time.` };
+  if (files.some((f) => f.size > MAX_UPLOAD_BYTES)) return { error: 'One of those files is too big (the limit is 15 MB each).' };
   const accountId = Number(fd.get('accountId'));
   if (!Number.isInteger(accountId) || accountId <= 0) return { error: 'Choose which account these transactions are from.' };
   const sign = String(fd.get('chargeSign') ?? 'auto');

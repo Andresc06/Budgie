@@ -12,7 +12,7 @@ import { createSession, getSessionProfile } from '@/lib/auth/session';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: '' });
+  const a = await createProfile(db, { name: 'Alex', password: '' });
   const s = await createProfile(db, { name: 'Sister', password: '' });
   const c = await createProfile(db, { name: 'Third', password: '' });
   for (const p of [a, s, c]) await addCategory(db, p.id, 'Expenses', 'Clothes');
@@ -29,7 +29,7 @@ describe('deleting a profile', () => {
     const token = (await createSession(db, s.id)).token;
     await deleteProfile(db, a.id, s.id, 'Sister');
     for (const t of ['accounts', 'transactions', 'goals', 'bills', 'categories']) expect(await count(db, t, s.id)).toBe(0);
-    expect((await listProfiles(db)).map((p) => p.name)).toEqual(['Andres', 'Third']);
+    expect((await listProfiles(db)).map((p) => p.name)).toEqual(['Alex', 'Third']);
     expect(await getSessionProfile(db, token)).toBeNull();
   });
   it('keeps the other person’s budget right: what they paid counts fully again, and what was shared with them stays as a normal entry', async () => {
@@ -62,7 +62,7 @@ describe('deleting a profile', () => {
     const { db, a, s } = await setup();
     await expect(deleteProfile(db, a.id, s.id, 'sis')).rejects.toThrow(/name/i);
     await expect(deleteProfile(db, a.id, s.id, '')).rejects.toThrow(/name/i);
-    await expect(deleteProfile(db, a.id, a.id, 'Andres')).rejects.toThrow(/your own/i);
+    await expect(deleteProfile(db, a.id, a.id, 'Alex')).rejects.toThrow(/your own/i);
     await expect(deleteProfile(db, a.id, 999, 'x')).rejects.toThrow(/not found/i);
     expect(await listProfiles(db)).toHaveLength(3);
   });
@@ -73,7 +73,7 @@ describe('deleting a profile', () => {
   });
   it('asks for that profile’s password when it has one', async () => {
     const db = openDb(':memory:');
-    const a = await createProfile(db, { name: 'Andres', password: '' });
+    const a = await createProfile(db, { name: 'Alex', password: '' });
     const s = await createProfile(db, { name: 'Sister', password: 'sister-pass-1' });
     await expect(deleteProfileChecked(db, a.id, s.id, 'Sister', 'wrong')).rejects.toThrow(/password/i);
     await deleteProfileChecked(db, a.id, s.id, 'Sister', 'sister-pass-1');

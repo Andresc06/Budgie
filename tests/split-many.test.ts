@@ -8,8 +8,8 @@ import { monthSummary } from '@/lib/db/repo/reports';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: '' });
-  const s = await createProfile(db, { name: 'Andreina', password: '' });
+  const a = await createProfile(db, { name: 'Alex', password: '' });
+  const s = await createProfile(db, { name: 'Jordan', password: '' });
   const c = await createProfile(db, { name: 'Third', password: '' });
   for (const p of [a, s]) { await addCategory(db, p.id, 'Expenses', 'Groceries'); await addCategory(db, p.id, 'Income', 'Paycheck'); }
   const buy = async (cents: number, d = '2026-11-10') => (await createTransaction(db, a.id, { date: d, grp: 'Expenses', sub: 'Groceries', amountCents: cents, description: `Store ${cents}` })).id;
@@ -46,7 +46,7 @@ describe('splitMany', () => {
     const received = (await listTransactions(db, s.id, {}))[0].id; // her copy of `already`, shared with her
     const r = await splitMany(db, a.id, [fresh, already, pay, 999999], { otherId: s.id, method: 'equal' });
     expect(r).toEqual({ split: 1, skipped: { alreadySplit: 1, sharedWithYou: 0, income: 1, other: 1 } });
-    // she cannot split the share she was given, nor Andres's own purchase
+    // she cannot split the share she was given, nor Alex's own purchase
     await expect(splitMany(db, s.id, [received, fresh], { otherId: a.id, method: 'equal' })).rejects.toThrow(/1 shared with you, 1 couldn’t/);
   });
 

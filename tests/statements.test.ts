@@ -11,7 +11,7 @@ import type { Extraction, ExtractedTx } from '@/lib/import/types';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   const b = await createProfile(db, { name: 'Sister', password: 'password123' });
   for (const p of [a, b]) for (const [g, s] of [['Expenses', 'Groceries'], ['Expenses', 'Gas'], ['Expenses', 'Others'], ['Bills', 'Spotify']] as const) await addCategory(db, p.id, g, s);
   const chase = await createAccount(db, a.id, { name: 'Chase Credito', type: 'credit', bank: 'Chase', importPdfs: true });

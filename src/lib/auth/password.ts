@@ -18,7 +18,10 @@ export async function hashPassword(password: string): Promise<string> {
   return ['scrypt', N, R, P, salt.toString('base64'), key.toString('base64')].join('$');
 }
 
+export const MAX_PASSWORD_LENGTH = 256;
+
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  if (password.length > MAX_PASSWORD_LENGTH) return false; // never spend time hashing a giant input
   const parts = stored.split('$');
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
   const [n, r, p] = [Number(parts[1]), Number(parts[2]), Number(parts[3])];
@@ -35,5 +38,6 @@ export async function verifyPassword(password: string, stored: string): Promise<
 
 /** Returns a message to show the person, or null if the password is fine. */
 export function validatePassword(password: string): string | null {
+  if (password.length > MAX_PASSWORD_LENGTH) return `Use at most ${MAX_PASSWORD_LENGTH} characters.`;
   return password.length < 8 ? 'Use at least 8 characters.' : null;
 }

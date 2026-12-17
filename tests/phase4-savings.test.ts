@@ -16,7 +16,7 @@ import type { Extraction } from '@/lib/import/types';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: 'password123' });
+  const a = await createProfile(db, { name: 'Alex', password: 'password123' });
   const b = await createProfile(db, { name: 'Sister', password: 'password123' });
   for (const p of [a, b]) for (const [g, s] of [['Income', 'Paycheck'], ['Expenses', 'Groceries'], ['Bills', 'Rent']] as const) await addCategory(db, p.id, g, s);
   return { db, a, b };

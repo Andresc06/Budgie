@@ -17,7 +17,7 @@ import { AnswerLimiter } from '@/lib/ai/limiter';
 const today = '2026-11-21';
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: '' });
+  const a = await createProfile(db, { name: 'Alex', password: '' });
   const s = await createProfile(db, { name: 'Sister', password: '' });
   for (const p of [a, s]) for (const [g, sub] of [['Income', 'Paycheck'], ['Expenses', 'Groceries'], ['Expenses', 'Eating Out']] as const) await addCategory(db, p.id, g, sub);
   const chase = await createAccount(db, a.id, { name: 'Chase Credito', type: 'credit' });
@@ -50,7 +50,7 @@ describe('what is sent to Gemini', () => {
   it('never contains descriptions, merchant names, account names, profile names or the other profile’s data', async () => {
     const { db, a } = await setup();
     const json = JSON.stringify(await buildFacts(db, a.id, today, { shareMerchants: false }));
-    for (const secret of ['Chipotle', "Trader Joe", 'ACME', 'Chase Credito', 'Andres', 'Sister', 'HER PRIVATE', '999.99']) expect(json).not.toContain(secret);
+    for (const secret of ['Chipotle', "Trader Joe", 'ACME', 'Chase Credito', 'Alex', 'Sister', 'HER PRIVATE', '999.99']) expect(json).not.toContain(secret);
   });
   it('adds merchant totals only when you turn that on, and only your own', async () => {
     const { db, a } = await setup();

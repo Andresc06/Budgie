@@ -18,7 +18,7 @@ const FILE = `Transaction Date,Posted Date,Card No.,Description,Category,Debit,C
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: '' });
+  const a = await createProfile(db, { name: 'Alex', password: '' });
   const b = await createProfile(db, { name: 'Sister', password: '' });
   for (const [g, s] of [['Expenses', 'Shopping'], ['Expenses', 'Others'], ['Expenses', 'Subscriptions']] as const) await addCategory(db, a.id, g, s);
   const acct = await createAccount(db, a.id, { name: 'Capital One Credit', type: 'credit', bank: 'Capital One', last4: '1234' });

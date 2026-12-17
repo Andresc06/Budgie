@@ -32,3 +32,20 @@ describe('formatCents', () => {
     expect(formatCents(-1250)).toBe('−$12.50');
   });
 });
+
+describe('toCents half-cent rounding', () => {
+  it('rounds half-cent inputs away from zero despite float error', () => {
+    expect(toCents('1.005')).toBe(101);
+    expect(toCents(1.005)).toBe(101);
+    expect(toCents('-1.005')).toBe(-101);
+    expect(toCents('0.004')).toBe(0);
+  });
+});
+
+describe('statement and CSV amounts use the shared toCents', () => {
+  it('a CSV amount of 1.005 becomes 101 cents', async () => {
+    const { readCsv } = await import('@/lib/import/csv');
+    const r = readCsv('Date,Description,Amount\n2026-01-02,Shop,1.005\n');
+    expect(r.rows[0].amountCents).toBe(101);
+  });
+});

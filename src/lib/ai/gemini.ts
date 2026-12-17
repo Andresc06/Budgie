@@ -1,4 +1,5 @@
 import { readFileSync, appendFileSync } from 'node:fs';
+import { isDemo } from '@/lib/demo-mode';
 import { monthLabel } from '@/lib/dates';
 import type { Facts } from './facts';
 
@@ -74,6 +75,7 @@ export async function askGemini(client: GeminiClient, prompt: string, opts: { re
 
 /** Gemini connection for the Ask page. Developer switch: GEMINI_FAKE_FILE answers with that text and (optionally) logs each prompt to GEMINI_FAKE_LOG. */
 export function getGeminiClient(): { client: GeminiClient } | { error: string } {
+  if (isDemo()) return { error: 'Gemini is turned off in the public demo (so nobody can spend the owner’s API quota). Use “Preview what would be sent” to see exactly what it would receive.' };
   const fake = process.env.BUDGET_FAKE_GEMINI_FILE;
   if (fake) {
     const log = process.env.BUDGET_FAKE_GEMINI_LOG;

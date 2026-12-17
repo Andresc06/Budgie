@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { openDb } from '@/lib/db/client';
 import { createProfile } from '@/lib/db/repo/profiles';
 import { addCategory } from '@/lib/db/repo/setup';
-import { createTransaction, getTransaction, deleteTransactions } from '@/lib/db/repo/transactions';
+import { createTransaction, getTransaction, deleteTransactions, updateTransaction } from '@/lib/db/repo/transactions';
 import { createSplit, disputeSplit, getBalance, listSettlements, listShared, removeSplit, setSplitPaid, updateSplit } from '@/lib/db/repo/splits';
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: '' });
-  const s = await createProfile(db, { name: 'Andreina', password: '' });
+  const a = await createProfile(db, { name: 'Alex', password: '' });
+  const s = await createProfile(db, { name: 'Jordan', password: '' });
   await addCategory(db, a.id, 'Expenses', 'Groceries');
   const tx = async (cents: number, date: string) => await createTransaction(db, a.id, { date, grp: 'Expenses', sub: 'Groceries', amountCents: cents, description: `Store ${date}` });
   const one = await createSplit(db, a.id, (await tx(1513, '2026-11-30')).id, { otherId: s.id, method: 'equal' });
@@ -91,5 +91,23 @@ describe('ticking a shared item as paid', () => {
     expect((await getTransaction(db, a.id, txId))?.split?.paid).toBe(false);
     await setSplitPaid(db, a.id, one.id, true, '2026-12-03');
     expect((await getTransaction(db, a.id, txId))?.split?.paid).toBe(true);
+  });
+
+  it('a ticked split cannot have its date or description edited until unticked', async () => {
+    const { db, a, one, tx } = await setup();
+    const txId = (await tx(1000, '2026-11-20')).id;
+    const sp = await createSplit(db, a.id, txId, { otherId: one.otherId, method: 'equal' });
+    await setSplitPaid(db, a.id, sp.id, true, '2026-12-03');
+    await expect(updateTransaction(db, a.id, txId, { description: 'Changed' })).rejects.toThrow(/ticked as paid/);
+    await expect(updateTransaction(db, a.id, txId, { date: '2026-11-01' })).rejects.toThrow(/ticked as paid/);
+    await setSplitPaid(db, a.id, sp.id, false, '2026-12-04');
+    await expect(updateTransaction(db, a.id, txId, { description: 'Changed' })).resolves.toBeTruthy();
+  });
+
+  it('a paid item cannot be disputed', async () => {
+    const { db, a, s, one } = await setup();
+    await setSplitPaid(db, a.id, one.id, true, '2026-12-03');
+    await expect(disputeSplit(db, s.id, one.id, 'nope')).rejects.toThrow(/already paid/);
+    expect((await getBalance(db, a.id, s.id)).disputedCents).toBe(0);
   });
 });

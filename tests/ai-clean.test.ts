@@ -85,7 +85,7 @@ const FILE = `Transaction Date,Posted Date,Card No.,Description,Category,Debit,C
 
 const setup = async () => {
   const db = openDb(':memory:');
-  const a = await createProfile(db, { name: 'Andres', password: '' });
+  const a = await createProfile(db, { name: 'Alex', password: '' });
   for (const [g, s] of [['Expenses', 'Eating Out'], ['Expenses', 'Shopping'], ['Bills', 'Netflix']] as const) await addCategory(db, a.id, g, s);
   const acct = await createAccount(db, a.id, { name: 'Capital One Credit', type: 'credit', bank: 'Capital One', last4: '1234' });
   return { db, a, acct };
@@ -123,7 +123,7 @@ describe('CSV import with Gemini', () => {
     await runCsvImport(db, a.id, acct.id, [{ name: 'a.csv', text: FILE }], { ai: client });
     const sent = client.prompts.join('\n');
     expect(sent).toContain('TST*CABO BOBS BURRITOS');
-    for (const secret of ['64.20', '33.09', '15.99', '7.77', '100.00', '2026-11-2', 'Capital One Credit', 'ending 1234', 'Andres', 'MOBILE PYMT']) expect(sent, secret).not.toContain(secret);
+    for (const secret of ['64.20', '33.09', '15.99', '7.77', '100.00', '2026-11-2', 'Capital One Credit', 'ending 1234', 'Alex', 'MOBILE PYMT']) expect(sent, secret).not.toContain(secret);
   });
 
   it('an earlier choice for the same cleaned merchant beats the AI', async () => {

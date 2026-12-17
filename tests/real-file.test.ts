@@ -41,7 +41,7 @@ describe.skipIf(!file)('your real workbook', () => {
   it('imports everything into a fresh profile, and a second import adds nothing', async () => {
     const parsed = parseWorkbook(await (async () => { const wb = new ExcelJS.Workbook(); await wb.xlsx.readFile(file!); return wb; })());
     const db = openDb(':memory:');
-    const p = await createProfile(db, { name: 'Andres', password: 'password123' });
+    const p = await createProfile(db, { name: 'Alex', password: 'password123' });
     const first = await importBudget(db, p.id, parsed);
     const second = await importBudget(db, p.id, parsed);
     console.log(JSON.stringify({ ...first, notes: `${first.notes.length} notes` }, null, 2));

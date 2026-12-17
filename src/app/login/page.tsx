@@ -6,11 +6,16 @@ import { getCurrentProfile } from '@/lib/auth/guard';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { LoginForm } from './LoginForm';
+import { isDemo } from '@/lib/demo-mode';
+import { ensureDemo } from '@/lib/demo';
+import { todayIso } from '@/lib/dates';
+import { startDemoAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Log in' };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  if (isDemo()) await ensureDemo(getDb(), todayIso());
   const profiles = await listProfiles(getDb());
   if (profiles.length === 0) redirect('/setup');
   if (await getCurrentProfile()) redirect('/overview');
@@ -26,6 +31,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <span className="brand-name" style={{ color: 'var(--ink)' }}>Budgie</span>
         </div>
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 18, padding: 28 }}>
+          {isDemo() && (
+            <form action={startDemoAction} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <p className="muted small" style={{ margin: 0, textAlign: 'center' }}>This is a public demo with made-up data. Nothing here is real, and nothing you do is kept.</p>
+              <button className="btn btn-primary" type="submit" style={{ justifyContent: 'center', minHeight: 48 }}>Try the demo</button>
+            </form>
+          )}
           <h1 style={{ fontSize: 26, textAlign: 'center' }}>Who’s using Budgie?</h1>
           <div className="tiles">
             {profiles.map((pr) => (

@@ -60,7 +60,8 @@ function pickAccount(x: Extraction, accounts: Account[]): { id: number | null; w
   return { id: null, warning: `I can’t tell which ${x.bank} account this is. Add each card’s last 4 digits in Settings › Accounts, then import again.` };
 }
 
-const cents = (n: number) => Math.round(n * 100);
+import { toCents } from '@/lib/money';
+const cents = (n: number) => toCents(n) ?? 0;
 const dollars = (c: number) => (c / 100).toFixed(2);
 
 /** Compares the rows with the totals printed on the statement (charges and credits are each summed, so the bank's own bucket names don't matter). */

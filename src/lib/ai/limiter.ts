@@ -1,4 +1,4 @@
-/** At most `max` AI requests per person per hour, so the free tier isn't used up by accident. Kept in memory. */
+/** At most `max` AI requests per person per hour, so the free tier isn't used up by accident. Kept in memory, so the count restarts with the server and is per server copy. */
 export class AnswerLimiter {
   private hits = new Map<string, number[]>();
   constructor(private max = 30) {}

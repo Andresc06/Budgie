@@ -27,7 +27,7 @@ export function Nav({ me, others, needCategory, waiting, newShared }: { me: Prof
       <NavLinks items={items} />
       <div className="nav-note">
         <Icon name="lock" size={18} />
-        <span>Your budget is private to you.{others.length ? ` ${others.map((o) => o.name).join(', ')} only sees what you share.` : ''}</span>
+        <span>Your budget is private to you.{others.length ? ' Other profiles only see what you share with them.' : ''}</span>
       </div>
     </nav>
   );

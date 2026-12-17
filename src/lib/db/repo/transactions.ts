@@ -4,6 +4,7 @@ import { isGroup, type Group } from '@/lib/constants';
 import { isIsoDate, monthBounds } from '@/lib/dates';
 import { listCategories } from '@/lib/db/repo/setup';
 import { getAccount } from '@/lib/db/repo/accounts';
+import { DEMO_MAX_TRANSACTIONS, isDemo } from '@/lib/demo-mode';
 
 export interface Transaction {
   id: number;
@@ -115,6 +116,7 @@ async function checkAccount(db: Db, profileId: number, accountId: number | null 
 }
 
 export async function createTransaction(db: Db, profileId: number, input: NewTransaction): Promise<Transaction> {
+  if (isDemo() && input.source !== 'demo' && ((await db.prepare('SELECT COUNT(*) AS n FROM transactions').get()) as { n: number }).n >= DEMO_MAX_TRANSACTIONS) throw new AppError('The public demo is full. It resets when the server restarts.');
   if (!isIsoDate(input.date)) throw new AppError('Enter a valid date.');
   if (!Number.isInteger(input.amountCents)) throw new AppError('Enter an amount.');
   await checkCategory(db, profileId, input.grp, input.sub);
@@ -185,6 +187,11 @@ export async function updateTransaction(db: Db, profileId: number, id: number, p
       || (patch.date !== undefined && patch.date !== current.date)
       || (patch.description !== undefined && patch.description.trim() !== current.description);
     if (changesFixed) throw new AppError(`This comes from ${current.split.withName}’s split, so its amount, date and description can’t be changed. Dispute it on the Shared page if something is wrong.`);
+  }
+  if (current.split?.iAmPayer
+    && ((patch.date !== undefined && patch.date !== current.date) || (patch.description !== undefined && patch.description.trim() !== current.description))
+    && await db.prepare('SELECT 1 FROM settlements WHERE split_id = ?').get(current.split.id)) {
+    throw new AppError('This share is ticked as paid. Untick it on the Shared page before changing the date or description.');
   }
   if (current.split?.iAmPayer && patch.amountCents !== undefined && patch.amountCents !== current.amountCents) {
     throw new AppError('Remove the split before changing the amount, then split it again.');
