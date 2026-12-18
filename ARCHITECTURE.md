@@ -53,7 +53,6 @@ src/lib/xlsx/       spreadsheet import
 src/lib/ai/         what the AI may see, and the prompts
 src/lib/forecast.ts heads-up math
 src/lib/demo*.ts    demo mode
-design/             alternative visual directions (static HTML, not part of the app)
 tests/              Vitest tests
 ```
 
