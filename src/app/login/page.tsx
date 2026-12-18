@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const selected = profiles.find((x) => String(x.id) === p) ?? (profiles.length === 1 ? profiles[0] : null);
 
   return (
-    <div className="login-page" data-palette={selected?.palette ?? 'budgie'} data-mode={selected && selected.mode !== 'auto' ? selected.mode : undefined}>
+    <main className="login-page" data-palette={selected?.palette ?? 'budgie'} data-mode={selected && selected.mode !== 'auto' ? selected.mode : undefined}>
       <div className="login-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center' }}>
           <Logo />
@@ -41,7 +41,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <h1 style={{ fontSize: 26, textAlign: 'center' }}>Who’s using Budgie?</h1>
           <div className="tiles">
             {profiles.map((pr) => (
-              <Link key={pr.id} href={`/login?p=${pr.id}`} className="tile" aria-pressed={selected?.id === pr.id} replace>
+              <Link key={pr.id} href={`/login?p=${pr.id}`} className="tile" aria-current={selected?.id === pr.id ? 'true' : undefined} replace>
                 <Avatar color={pr.avatar} symbol={pr.symbol} initial={pr.initial} size={44} />
                 {pr.name}
               </Link>
@@ -57,6 +57,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Icon name="lock" size={14} /> Each budget is private to its owner
         </p>
       </div>
-    </div>
+    </main>
   );
 }

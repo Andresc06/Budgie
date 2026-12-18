@@ -115,3 +115,8 @@ dialog.modal-dialog::backdrop { background: color-mix(in srgb, var(--ink) 45%, t
 .swatch-btn { border: 1.5px solid var(--edge); position: relative; display: inline-block; }
 .swatch-btn:has(input:checked) { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--edge); }
 .swatch-btn[aria-pressed=true] { border: 1.5px solid var(--edge); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--edge); }
+
+/* profile tiles on the login screen */
+.tile { border: 1.5px solid color-mix(in srgb, var(--ink) 55%, var(--surface)); background: var(--surface); }
+.tile:hover { background: var(--surface-2); }
+.tile[aria-current=true] { border-color: var(--edge); box-shadow: 3px 3px 0 var(--edge); background: var(--hi); color: var(--hi-ink); }

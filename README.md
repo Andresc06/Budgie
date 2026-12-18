@@ -3,7 +3,9 @@
 A private budget app for a household: import your bank data, see where the money goes, split costs with other
 people, and ask questions in plain English. Built with Next.js, TypeScript and SQLite/Turso.
 
-![Overview](docs/img/overview.png)
+**Live demo: [budgie-demo.vercel.app](https://budgie-demo.vercel.app)** — press “Try the demo”. It runs on made-up data; nothing you do is kept.
+
+![A short tour of the demo](docs/img/demo.gif)
 
 **What it does**
 - Each person has a profile and sees only their own data and what others shared with them.
@@ -21,6 +23,21 @@ people, and ask questions in plain English. Built with Next.js, TypeScript and S
 | Ask: preview what the AI would see | Shared balances and splits |
 |---|---|
 | ![Ask](docs/img/ask.png) | ![Shared](docs/img/shared.png) |
+
+## Quality checks
+Measured on a production build of the demo, on a laptop and on a phone-size screen, in light and dark:
+
+| Check | Result |
+|---|---|
+| Accessibility (axe-core: WCAG 2.1 A and AA rules plus best practices) | 0 problems on 68 page checks (17 pages × light/dark × laptop/phone) |
+| Lighthouse: performance, accessibility, best practices | 100 / 100 / 100 on Login, Overview, Transactions and Bills, desktop and mobile |
+| Automated tests | about 430, including [`tests/ai-privacy.test.ts`](tests/ai-privacy.test.ts) |
+
+Lighthouse's SEO score is left out on purpose: the app asks search engines not to index it. Local timings have no network delay, so expect slightly slower numbers once deployed.
+
+Run it yourself: `npm run build && npm run audit` (add `-- --lighthouse` for Lighthouse).
+
+**The privacy promise is tested.** `tests/ai-privacy.test.ts` fills a database with data, collects every merchant, account name, bank, card digit and profile name, and fails if any of them appears in the text sent to the AI. It has been checked by deliberately breaking the code to confirm it fails when it should.
 
 Read next: **[ARCHITECTURE.md](ARCHITECTURE.md)** (how it works and why, in plain words) and **[SECURITY.md](SECURITY.md)**.
 
@@ -44,10 +61,11 @@ BUDGIE_DEMO=1 npm start        # open http://127.0.0.1:3000 and press "Try the d
 
 The data resets whenever the server restarts, and nothing a visitor does is kept.
 
-**Retaking the screenshots** (after changing the design):
+**Retaking the screenshots and the GIF** (after changing the design):
 ```bash
 npm run build
 npm run screenshots            # writes docs/img/*.png from the demo
+npm run record                 # writes docs/img/demo.gif
 git add docs/img && git commit -m "Update screenshots"
 ```
 

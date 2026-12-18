@@ -10,7 +10,7 @@ export const metadata = { title: 'Welcome' };
 export default async function SetupPage() {
   if ((await listProfiles(getDb())).length > 0) redirect('/login');
   return (
-    <div className="login-page">
+    <main className="login-page">
       <div className="login-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center' }}>
           <Logo />
@@ -24,6 +24,6 @@ export default async function SetupPage() {
           <SetupForm />
         </div>
       </div>
-    </div>
+    </main>
   );
 }
