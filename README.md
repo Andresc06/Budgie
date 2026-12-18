@@ -22,6 +22,8 @@ people, and ask questions in plain English. Built with Next.js, TypeScript and S
 |---|---|
 | ![Ask](docs/img/ask.png) | ![Shared](docs/img/shared.png) |
 
+Other visual directions that were tried as static mockups (arcade, cozy inventory, terminal, receipt, retro desktop, comic) are in [`design/`](design/index.html).
+
 Read next: **[ARCHITECTURE.md](ARCHITECTURE.md)** (how it works and why, in plain words) and **[SECURITY.md](SECURITY.md)**.
 
 ## Try the demo (no account, no real data)

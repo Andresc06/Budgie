@@ -1,7 +1,9 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { AVATAR_COLORS } from '@/lib/constants';
+import { AVATAR_COLORS, AVATAR_SYMBOLS } from '@/lib/constants';
+import { Avatar } from '@/components/Avatar';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { PALETTE_SWATCHES } from '@/lib/palette-swatches';
 import { Icon } from '@/components/Icon';
 import type { ActionState } from '@/lib/action-state';
@@ -15,6 +17,7 @@ export function Wizard({ myName }: { myName: string }) {
   const [step, setStep] = useState(1);
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(AVATAR_COLORS[1]);
+  const [symbol, setSymbol] = useState(AVATAR_SYMBOLS[1] as string);
   const [pw, setPw] = useState('');
   const [again, setAgain] = useState('');
   const [start, setStart] = useState<'copy' | 'default' | 'xlsx'>('copy');
@@ -54,13 +57,17 @@ export function Wizard({ myName }: { myName: string }) {
         {/* Step 1 */}
         <div className="wizard-step" hidden={step !== 1} style={{ display: step === 1 ? 'flex' : 'none', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <span className="avatar" style={{ background: avatar, width: 64, height: 64, fontSize: 26 }}>{initial}</span>
+            <Avatar color={avatar} symbol={symbol} initial={initial} size={64} />
             <div className="muted small">This is how the profile looks in the menu and on the login screen.</div>
           </div>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 420 }}>
             <span className="th">Name</span>
             <span className="field field-lg"><input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Their first name" autoComplete="off" /></span>
           </label>
+          <div>
+            <span className="th">Picture</span>
+            <AvatarPicker name="symbol" value={symbol} color={avatar} onChange={setSymbol} />
+          </div>
           <div>
             <span className="th">Color</span>
             <input type="hidden" name="avatar" value={avatar} />

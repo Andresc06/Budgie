@@ -37,6 +37,9 @@ profiles. Each person has their own profile and sees only their own data plus wh
 | **Heads-up alerts use plain math.** | "Eating Out is on pace to pass its plan" is a projection from the user's own history (`src/lib/forecast.ts`). It runs locally, costs nothing, and can be explained step by step. |
 | **Passwords use scrypt; the login limit is stored in the database.** | scrypt is slow on purpose and salted. The 5-tries-per-15-minutes counter is in the database so it still works when a host runs several copies of the app. |
 | **Demo mode.** | `BUDGIE_DEMO=1` swaps in an in-memory database of made-up data and turns off uploads, paid AI calls and account changes, so the app can be shown publicly without real data or keys. |
+| **Profile pictures are built-in drawings.** | A picture is one of 16 small SVG drawings plus a color, stored as two short values. There is no file upload, so there is nothing to scan, resize or store, and nothing user-supplied is ever rendered as an image. |
+| **Colors are six base values per palette.** | `scripts/build-palettes.mjs` writes `palettes.css`; borders, muted text and soft fills are mixed from the base colors in CSS, so a new palette is one line of data. |
+| **Fonts are installed, not linked.** | Gabarito (headings, big numbers) and Atkinson Hyperlegible Next (text) come from npm packages, so the app makes no request to a font service. |
 | **Layout adapts to the screen.** | Above 900px the menu is a sidebar. At 900px and below it becomes a strip along the top. At 760px and below, wide tables become stacked cards. The rules are in `src/app/responsive.css`. |
 
 ## Where things are
@@ -50,6 +53,7 @@ src/lib/xlsx/       spreadsheet import
 src/lib/ai/         what the AI may see, and the prompts
 src/lib/forecast.ts heads-up math
 src/lib/demo*.ts    demo mode
+design/             alternative visual directions (static HTML, not part of the app)
 tests/              Vitest tests
 ```
 

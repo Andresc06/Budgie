@@ -338,6 +338,13 @@ CREATE TABLE login_attempts (
 CREATE INDEX login_attempts_key ON login_attempts (key, at);
 `,
   },
+  {
+    version: 15,
+    sql: `
+-- A profile picture is one of a fixed set of drawings (see AVATAR_SYMBOLS); empty means show the initial.
+ALTER TABLE profiles ADD COLUMN symbol TEXT NOT NULL DEFAULT '';
+`,
+  },
 ];
 
 /**

@@ -18,7 +18,12 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   investment: 'Investment',
 };
 
-export const AVATAR_COLORS = ['#0F766E', '#BE185D', '#6D3FD1', '#2457D6', '#C2410C', '#334155'];
+export const AVATAR_COLORS = ['#FFD84A', '#8CA0FF', '#FF9E7D', '#7FE0C3', '#FF7DB0', '#C6F24E', '#B98CFF', '#5DB6F5'];
+
+/** The drawings a profile can use as its picture (drawn in src/components/Avatar.tsx; nothing is uploaded). */
+export const AVATAR_SYMBOLS = ['bird', 'cat', 'fox', 'owl', 'fish', 'turtle', 'rocket', 'gamepad', 'coffee', 'leaf', 'mountain', 'moon', 'sun', 'bolt', 'star', 'planet'] as const;
+export type AvatarSymbol = (typeof AVATAR_SYMBOLS)[number];
+export const isAvatarSymbol = (v: unknown): v is AvatarSymbol => typeof v === 'string' && (AVATAR_SYMBOLS as readonly string[]).includes(v);
 
 export const isGroup = (v: unknown): v is Group => typeof v === 'string' && (GROUPS as readonly string[]).includes(v);
 

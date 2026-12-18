@@ -2,7 +2,7 @@ import type { Db } from '@/lib/db/client';
 import { hashPassword, validatePassword, verifyPassword } from '@/lib/auth/password';
 import { AppError } from '@/lib/errors';
 import { LoginLimiter } from '@/lib/auth/ratelimit';
-import { AVATAR_COLORS, MODES, PALETTES, type Mode, type PaletteId } from '@/lib/constants';
+import { AVATAR_COLORS, AVATAR_SYMBOLS, isAvatarSymbol, MODES, PALETTES, type Mode, type PaletteId } from '@/lib/constants';
 
 export { AppError };
 
@@ -11,6 +11,8 @@ export interface Profile {
   name: string;
   initial: string;
   avatar: string;
+  /** One of AVATAR_SYMBOLS, or empty to show the initial. */
+  symbol: string;
   palette: PaletteId;
   mode: Mode;
   /** The share of income you aim to save, in percent. */
@@ -28,6 +30,7 @@ export function rowToProfile(row: Record<string, unknown>): Profile {
     name: row.name as string,
     initial: row.initial as string,
     avatar: row.avatar as string,
+    symbol: (row.symbol as string | undefined) ?? '',
     palette: row.palette as PaletteId,
     mode: row.mode as Mode,
     savingsTargetPct: (row.savings_target_pct as number | undefined) ?? 15,
@@ -38,7 +41,7 @@ export function rowToProfile(row: Record<string, unknown>): Profile {
 
 export async function createProfile(
   db: Db,
-  input: { name: string; password: string; avatar?: string; palette?: PaletteId; mode?: Mode },
+  input: { name: string; password: string; avatar?: string; symbol?: string; palette?: PaletteId; mode?: Mode },
 ): Promise<Profile> {
   const name = input.name.trim();
   if (!name) throw new AppError('Enter a name for the profile.');
@@ -51,8 +54,8 @@ export async function createProfile(
   const count = (await db.prepare('SELECT COUNT(*) AS n FROM profiles').get() as { n: number }).n;
   const hash = input.password === '' ? '' : await hashPassword(input.password);
   const info = await db
-    .prepare('INSERT INTO profiles (name, initial, avatar, password_hash, palette, mode) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(name, name[0].toUpperCase(), input.avatar ?? AVATAR_COLORS[count % AVATAR_COLORS.length], hash, input.palette ?? 'budgie', input.mode ?? 'auto');
+    .prepare('INSERT INTO profiles (name, initial, avatar, symbol, password_hash, palette, mode) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(name, name[0].toUpperCase(), input.avatar ?? AVATAR_COLORS[count % AVATAR_COLORS.length], isAvatarSymbol(input.symbol) ? input.symbol : AVATAR_SYMBOLS[count % AVATAR_SYMBOLS.length], hash, input.palette ?? 'budgie', input.mode ?? 'auto');
   return (await getProfile(db, Number(info.lastInsertRowid)))!;
 }
 
@@ -90,6 +93,13 @@ export async function changePassword(db: Db, id: number, newPassword: string): P
   const problem = validatePassword(newPassword);
   if (problem) throw new AppError(problem);
   await db.prepare('UPDATE profiles SET password_hash = ? WHERE id = ?').run(await hashPassword(newPassword), id);
+}
+
+/** Changes a profile's picture: one of the built-in drawings and a color. */
+export async function setAvatar(db: Db, id: number, input: { symbol: string; color: string }): Promise<void> {
+  if (!isAvatarSymbol(input.symbol)) throw new AppError('Choose one of the pictures.');
+  if (!/^#[0-9a-fA-F]{6}$/.test(input.color)) throw new AppError('Choose one of the colors.');
+  await db.prepare('UPDATE profiles SET symbol = ?, avatar = ? WHERE id = ?').run(input.symbol, input.color, id);
 }
 
 export async function setAppearance(db: Db, id: number, input: { palette: string; mode: string }): Promise<void> {

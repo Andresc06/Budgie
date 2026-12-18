@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/gabarito';
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import './palettes.css';
 import './mockup.css';
 import './app.css';

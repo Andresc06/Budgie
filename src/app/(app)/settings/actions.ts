@@ -10,7 +10,7 @@ import { backupDb, saveBeforeDelete } from '@/lib/db/backup';
 import { todayIso } from '@/lib/dates';
 import { passwordsRequired } from '@/lib/auth/policy';
 import { demoBlocked } from '@/lib/demo-mode';
-import { AppError, addPassword, deleteProfileChecked, changePassword, removePassword, setAppearance, verifyLoginThrottled } from '@/lib/db/repo/profiles';
+import { AppError, addPassword, deleteProfileChecked, changePassword, removePassword, setAppearance, setAvatar, verifyLoginThrottled } from '@/lib/db/repo/profiles';
 import { addCategory, deleteCategory, renameCategory } from '@/lib/db/repo/setup';
 import { archiveAccount, createAccount, updateAccount } from '@/lib/db/repo/accounts';
 import { plannedFor, setBudget } from '@/lib/db/repo/budgets';
@@ -131,6 +131,15 @@ export async function saveAppearanceAction(fd: FormData): Promise<void> {
 }
 
 // ----- password
+export async function setAvatarAction(_p: ActionState, fd: FormData): Promise<ActionState> {
+  const me = await requireProfile();
+  return await guarded(async () => {
+    await setAvatar(getDb(), me.id, { symbol: str(fd, 'symbol'), color: str(fd, 'color') });
+    refresh();
+    return { ok: true, message: 'Picture saved.' };
+  });
+}
+
 export async function changePasswordAction(_p: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireProfile();
   return await guarded(async () => {

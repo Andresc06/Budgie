@@ -40,8 +40,8 @@ export async function seedDemo(db: Db, today: string): Promise<void> {
   const between = (lo: number, hi: number) => Math.round(lo + rand() * (hi - lo));
   const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
 
-  const me = await createProfile(db, { name: DEMO_PROFILE, password: '', palette: 'teal' });
-  const sam = await createProfile(db, { name: 'Sam', password: '', palette: 'plum' });
+  const me = await createProfile(db, { name: DEMO_PROFILE, password: '', palette: 'budgie', symbol: 'bird', avatar: '#FFD84A' });
+  const sam = await createProfile(db, { name: 'Sam', password: '', palette: 'plum', symbol: 'fox', avatar: '#FF9E7D' });
   for (const p of [me, sam]) await seedDefaultCategories(db, p.id);
   await addCategory(db, me.id, 'Income', 'Paycheck');
   await addCategory(db, me.id, 'Income', 'Side project');

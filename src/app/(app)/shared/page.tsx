@@ -1,3 +1,4 @@
+import { Avatar } from '@/components/Avatar';
 import Link from 'next/link';
 import { getDb } from '@/lib/db/client';
 import { requireProfile } from '@/lib/auth/guard';
@@ -117,8 +118,8 @@ export default async function SharedPage({ searchParams }: { searchParams: Promi
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <div style={{ display: 'flex' }}>
-              <span className="avatar" style={{ background: me.avatar, width: 52, height: 52, fontSize: 21 }}>{me.initial}</span>
-              <span className="avatar" style={{ background: other.avatar, width: 52, height: 52, fontSize: 21, marginLeft: -12, boxShadow: '0 0 0 3px var(--surface)' }}>{other.initial}</span>
+              <Avatar color={me.avatar} symbol={me.symbol} initial={me.initial} size={52} />
+              <Avatar color={other.avatar} symbol={other.symbol} initial={other.initial} size={52} style={{ marginLeft: -12 }} />
             </div>
             <div><div className="label">{owesText(b.balanceCents, other.name)}</div><div className="owe num" data-testid="balance">{formatCents(owed)}</div></div>
           </div>

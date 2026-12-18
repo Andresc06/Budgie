@@ -45,6 +45,7 @@ export async function createProfileAction(_prev: ActionState, fd: FormData): Pro
       name,
       password,
       avatar: str(fd, 'avatar') || undefined,
+      symbol: str(fd, 'symbol') || undefined,
       palette: (PALETTES as readonly string[]).includes(palette) ? palette : 'budgie',
       mode: (MODES as readonly string[]).includes(mode) ? mode : 'auto',
     });

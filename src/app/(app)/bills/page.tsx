@@ -161,9 +161,9 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
         </div>
         {subs.length === 0 ? <p className="muted" style={{ margin: 0 }}>Nothing yet. Once a charge has repeated for 3 months (or 2 years), it shows up here.</p> : (
           <div className="scroll"><div style={{ minWidth: 720 }}>
-            <div className="th" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) 70px 96px minmax(0,1.8fr) 100px 170px', gap: 12, padding: '10px 0' }}><span>Merchant</span><span>Every</span><span className="right">Amount</span><span>Note</span><span className="right">Per year</span><span /></div>
+            <div className="th" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) 70px 96px minmax(0,1.8fr) 100px 88px', gap: 12, padding: '10px 0' }}><span>Merchant</span><span>Every</span><span className="right">Amount</span><span>Note</span><span className="right">Per year</span><span /></div>
             {subs.map((s) => (
-              <div key={s.key} className="list-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) 70px 96px minmax(0,1.8fr) 100px 170px', gap: 12, alignItems: 'center', padding: '8px 0' }}>
+              <div key={s.key} className="list-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) 70px 96px minmax(0,1.8fr) 100px 88px', gap: 12, alignItems: 'center', padding: '8px 0' }}>
                 <span style={{ fontWeight: 600 }}>{s.name}</span>
                 <span className="muted">{s.every === 'month' ? 'Month' : 'Year'}</span>
                 <span className="num right" style={{ fontWeight: 600 }}>{formatCents(s.amountCents)}</span>
@@ -172,8 +172,8 @@ export default async function BillsPage({ searchParams }: { searchParams: Promis
                 </span>
                 <span className="num right">{formatCents(s.perYearCents)}</span>
                 <span className="right" style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                  {!s.inBills && <form action={addBillFromSubscriptionAction}><input type="hidden" name="key" value={s.key} /><button className="btn btn-sm" type="submit" style={{ whiteSpace: 'nowrap' }}>Add as bill</button></form>}
-                  <form action={hideSubscriptionAction}><input type="hidden" name="key" value={s.key} /><button className="btn btn-sm" type="submit" aria-label={`Hide ${s.name}`}>Hide</button></form>
+                  {!s.inBills && <form action={addBillFromSubscriptionAction}><input type="hidden" name="key" value={s.key} /><button className="btn btn-sm btn-ghost-icon" type="submit" title={`Add ${s.name} as a bill`} aria-label={`Add ${s.name} as a bill`}><Icon name="plusCircle" size={18} /></button></form>}
+                  <form action={hideSubscriptionAction}><input type="hidden" name="key" value={s.key} /><button className="btn btn-sm btn-ghost-icon" type="submit" title={`Hide ${s.name}`} aria-label={`Hide ${s.name}`}><Icon name="eyeOff" size={18} /></button></form>
                 </span>
               </div>
             ))}

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getDb } from '@/lib/db/client';
-import { GROUPS, ACCOUNT_TYPE_LABELS, type Group } from '@/lib/constants';
+import { GROUPS, ACCOUNT_TYPE_LABELS, AVATAR_COLORS, type Group } from '@/lib/constants';
 import { addMonths, monthLabel } from '@/lib/dates';
 import { formatCents } from '@/lib/money';
 import type { Profile } from '@/lib/db/repo/profiles';
@@ -15,9 +15,11 @@ import { ActionForm, SubmitButton } from '@/components/ActionForm';
 import { DialogButton } from '@/components/DialogButton';
 import { ImportForm } from '@/components/ImportForm';
 import { Icon } from '@/components/Icon';
+import { Avatar } from '@/components/Avatar';
+import { AvatarPicker } from '@/components/AvatarPicker';
 import { AccountForm } from './AccountForm';
 import {
-  addCategoryAction, addRuleAction, deleteRuleAction, backupAction, changePasswordAction, removePasswordAction, addPasswordAction, deleteProfileAction, deleteCategoryAction, renameCategoryAction, saveAppearanceAction, saveBudgetAction,
+  addCategoryAction, setAvatarAction, addRuleAction, deleteRuleAction, backupAction, changePasswordAction, removePasswordAction, addPasswordAction, deleteProfileAction, deleteCategoryAction, renameCategoryAction, saveAppearanceAction, saveBudgetAction,
 } from './actions';
 
 const label = (text: string, input: React.ReactNode) => (
@@ -210,12 +212,28 @@ export async function ProfilesTab({ me }: { me: Profile }) {
       </div>
       {profiles.map((p) => (
         <div key={p.id} className="list-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, padding: '14px 0' }}>
-          <span className="avatar" style={{ background: p.avatar, width: 40, height: 40 }}>{p.initial}</span>
+          <Avatar color={p.avatar} symbol={p.symbol} initial={p.initial} size={44} />
           <div style={{ flex: '1 1 220px' }}>
             <strong>{p.name}</strong>
             {p.id === me.id && <span className="pill pill-good" style={{ fontSize: 12, marginLeft: 8 }}>You</span>}
             <div className="muted small">{p.id === me.id ? 'Logged in on this device' : 'Sees only their own budget'}{p.hasPassword ? '' : ' · no password'} · {PALETTE_SWATCHES.find((x) => x.id === p.palette)?.label} colors</div>
           </div>
+          {p.id === me.id && (
+            <DialogButton label="Change picture" className="btn" title="Change your picture" kicker="Profile">
+              <ActionForm action={setAvatarAction} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div><span className="th">Picture</span><AvatarPicker name="symbol" value={me.symbol} color={me.avatar} /></div>
+                <div>
+                  <span className="th">Color</span>
+                  <div role="radiogroup" aria-label="Color" style={{ display: 'flex', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
+                    {AVATAR_COLORS.map((c) => (
+                      <label key={c} className="swatch-btn" style={{ background: c }} title={c}><input type="radio" name="color" value={c} defaultChecked={c === me.avatar} className="visually-hidden" /><span className="visually-hidden">{c}</span></label>
+                    ))}
+                  </div>
+                </div>
+                <SubmitButton>Save picture</SubmitButton>
+              </ActionForm>
+            </DialogButton>
+          )}
           {p.id === me.id && me.hasPassword && (
             <>
             <DialogButton label="Change password" className="btn" title="Change your password" kicker="Password">

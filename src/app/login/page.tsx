@@ -5,6 +5,7 @@ import { listProfiles } from '@/lib/db/repo/profiles';
 import { getCurrentProfile } from '@/lib/auth/guard';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { Avatar } from '@/components/Avatar';
 import { LoginForm } from './LoginForm';
 import { isDemo } from '@/lib/demo-mode';
 import { ensureDemo } from '@/lib/demo';
@@ -41,7 +42,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div className="tiles">
             {profiles.map((pr) => (
               <Link key={pr.id} href={`/login?p=${pr.id}`} className="tile" aria-pressed={selected?.id === pr.id} replace>
-                <span className="avatar" style={{ background: pr.avatar }}>{pr.initial}</span>
+                <Avatar color={pr.avatar} symbol={pr.symbol} initial={pr.initial} size={44} />
                 {pr.name}
               </Link>
             ))}
